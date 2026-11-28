@@ -113,20 +113,21 @@
       height: 10px;
       border-radius: 50%;
     }
+    .badge-buildings { background: #ec4899; box-shadow: 0 0 8px #ec4899; }
     .badge-sources { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
     .badge-plume { background: #a855f7; box-shadow: 0 0 8px #a855f7; }
     .badge-iso { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
     .badge-traj { background: #06b6d4; box-shadow: 0 0 8px #06b6d4; }
-    .badge-buildings { background: #ec4899; box-shadow: 0 0 8px #ec4899; }
 
     .btn-group {
       display: flex;
+      flex-wrap: wrap;
       gap: 6px;
       margin-top: 10px;
     }
     .btn {
-      flex: 1;
-      padding: 7px;
+      flex: 1 1 45%;
+      padding: 7px 5px;
       border: 1px solid rgba(56, 189, 248, 0.4);
       background: rgba(14, 116, 144, 0.25);
       color: #bae6fd;
@@ -207,11 +208,11 @@
     <div class="met-strip">
       <div class="met-cell">
         <div class="met-title">Wind Speed</div>
-        <div class="met-val" id="valWindSpeed">3.2 m/s</div>
+        <div class="met-val" id="valWindSpeed">3.0 m/s</div>
       </div>
       <div class="met-cell">
         <div class="met-title">Wind Dir</div>
-        <div class="met-val" id="valWindDir">38° (NE)</div>
+        <div class="met-val" id="valWindDir">73° (ENE)</div>
       </div>
       <div class="met-cell">
         <div class="met-title">Stability</div>
@@ -219,11 +220,11 @@
       </div>
       <div class="met-cell">
         <div class="met-title">Temp</div>
-        <div class="met-val" id="valTemp">19°C</div>
+        <div class="met-val" id="valTemp">16.6°C</div>
       </div>
       <div class="met-cell">
         <div class="met-title">Humidity</div>
-        <div class="met-val" id="valHumidity">76%</div>
+        <div class="met-val" id="valHumidity">83%</div>
       </div>
       <div class="met-cell">
         <div class="met-title">Peak/Mean</div>
@@ -276,11 +277,12 @@
       <input type="checkbox" id="toggle-traj" checked>
     </div>
 
-    <!-- Action Buttons -->
+    <!-- Camera Navigation Buttons -->
     <div class="btn-group">
-      <button class="btn" onclick="flyToCloseFactory()">🏭 3D Plant Close-up</button>
-      <button class="btn" onclick="flyToOverview()">🌍 10 km Plume</button>
-      <button class="btn" onclick="exportGeoJson()">📥 Export GIS</button>
+      <button class="btn" onclick="flyToChimneyStack()">🏭 45m Stack & Factory</button>
+      <button class="btn" onclick="flyToSTPClarifiers()">💧 STP Aeration Tanks</button>
+      <button class="btn" onclick="flyToLandfillCell()">🗑️ Landfill Active Cell</button>
+      <button class="btn" onclick="flyToOverview()">🌍 10 km Regional View</button>
     </div>
 
     <!-- 1 km to 10 km Directional Concentration Matrix Table -->
@@ -319,7 +321,6 @@
   <script>
     Cesium.Ion.defaultAccessToken = '';
 
-    // Initialize 3D Globe with global high-resolution satellite imagery
     const viewer = new Cesium.Viewer('cesiumContainer', {
       baseLayer: Cesium.ImageryLayer.fromProviderAsync(
         Cesium.ArcGisMapServerImageryProvider.fromUrl(
@@ -336,7 +337,6 @@
       selectionIndicator: true
     });
 
-    // Add Cartographic Labels Layer
     Cesium.ArcGisMapServerImageryProvider.fromUrl(
       'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer'
     ).then(provider => {
@@ -346,10 +346,8 @@
     viewer.scene.globe.enableLighting = true;
     viewer.scene.globe.depthTestAgainstTerrain = false;
 
-    // Instantiate client-side physics engine
     const odourEngine = new OdourDispersionEngine();
 
-    // Data Sources
     const dataSources = {
       buildings: new Cesium.CustomDataSource('buildings'),
       sources: new Cesium.CustomDataSource('sources'),
@@ -360,7 +358,6 @@
 
     Object.values(dataSources).forEach(ds => viewer.dataSources.add(ds));
 
-    // Layer Visibility Handlers
     document.getElementById('toggle-buildings').addEventListener('change', e => dataSources.buildings.show = e.target.checked);
     document.getElementById('toggle-sources').addEventListener('change', e => dataSources.sources.show = e.target.checked);
     document.getElementById('toggle-plume').addEventListener('change', e => dataSources.plume.show = e.target.checked);
@@ -369,17 +366,43 @@
 
     const facilityCenter = { lat: 28.6250, lon: 77.2150 };
 
-    function flyToCloseFactory() {
+    // 1. Camera FlyTo: Factory Processing Shed & 45m Stack
+    function flyToChimneyStack() {
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(facilityCenter.lon + 0.008, facilityCenter.lat - 0.009, 580),
+        destination: Cesium.Cartesian3.fromDegrees(77.2232, 28.6305, 380),
         orientation: {
-          heading: Cesium.Math.toRadians(325),
-          pitch: Cesium.Math.toRadians(-26),
+          heading: Cesium.Math.toRadians(320),
+          pitch: Cesium.Math.toRadians(-24),
           roll: 0.0
         }
       });
     }
 
+    // 2. Camera FlyTo: STP Clarifiers
+    function flyToSTPClarifiers() {
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(77.2105, 28.6165, 320),
+        orientation: {
+          heading: Cesium.Math.toRadians(315),
+          pitch: Cesium.Math.toRadians(-30),
+          roll: 0.0
+        }
+      });
+    }
+
+    // 3. Camera FlyTo: Landfill Active Face
+    function flyToLandfillCell() {
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(77.2185, 28.6220, 480),
+        orientation: {
+          heading: Cesium.Math.toRadians(330),
+          pitch: Cesium.Math.toRadians(-32),
+          roll: 0.0
+        }
+      });
+    }
+
+    // 4. Camera FlyTo: 10 km Overview
     function flyToOverview() {
       viewer.camera.flyTo({
         destination: Cesium.Cartesian3.fromDegrees(facilityCenter.lon, facilityCenter.lat - 0.08, 12000),
@@ -391,17 +414,17 @@
       });
     }
 
-    // 0. Render Realistic 3D Factory Complex & Chemical Infrastructure
+    // Render 3D Industrial Complex
     function render3DFactoryComplex() {
       const ds = dataSources.buildings;
       ds.entities.removeAll();
 
-      // Main Industrial Processing Plant (Large 26m structure)
+      // Main Industrial Processing Plant
       ds.entities.add({
         name: "Main Industrial Processing Plant",
-        position: Cesium.Cartesian3.fromDegrees(77.2208, 28.6318, 13),
+        position: Cesium.Cartesian3.fromDegrees(77.2208, 28.6318, 14),
         box: {
-          dimensions: new Cesium.Cartesian3(120.0, 70.0, 26.0),
+          dimensions: new Cesium.Cartesian3(120.0, 70.0, 28.0),
           material: Cesium.Color.fromCssColorString('#334155'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#94a3b8')
@@ -411,16 +434,16 @@
       // Biofilter & Chemical Scrubber Unit
       ds.entities.add({
         name: "Biofilter & Chemical Scrubber Unit",
-        position: Cesium.Cartesian3.fromDegrees(77.2218, 28.6327, 8),
+        position: Cesium.Cartesian3.fromDegrees(77.2220, 28.6327, 9),
         box: {
-          dimensions: new Cesium.Cartesian3(60.0, 40.0, 16.0),
+          dimensions: new Cesium.Cartesian3(60.0, 40.0, 18.0),
           material: Cesium.Color.fromCssColorString('#0369a1'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#38bdf8')
         }
       });
 
-      // 45m Prominent Industrial Stack (Red & White Bands)
+      // 45m Prominent Industrial Stack (Red Chimney)
       ds.entities.add({
         name: "45m Industrial Emission Chimney",
         position: Cesium.Cartesian3.fromDegrees(77.2210, 28.6320, 22.5),
@@ -428,13 +451,13 @@
           length: 45.0,
           topRadius: 4.0,
           bottomRadius: 6.5,
-          material: Cesium.Color.fromCssColorString('#ef4444'),
+          material: Cesium.Color.fromCssColorString('#dc2626'),
           outline: true,
           outlineColor: Cesium.Color.WHITE
         }
       });
 
-      // Continuous Stack Tip Plume (Realistic conical stream exiting top of stack)
+      // Continuous Stack Tip Plume
       ds.entities.add({
         name: "Stack Tip Thermal Plume",
         position: Cesium.Cartesian3.fromDegrees(77.2210, 28.6320, 52),
@@ -489,7 +512,7 @@
         }
       });
 
-      // Landfill Active Cell 3 (Tipping Face)
+      // Landfill Active Cell 3
       ds.entities.add({
         name: "Landfill Active Cell 3 (Tipping Face)",
         polygon: {
@@ -522,7 +545,7 @@
       });
     }
 
-    // 1. Render Sources
+    // Render Sources
     function renderSources() {
       const ds = dataSources.sources;
       ds.entities.removeAll();
@@ -532,7 +555,7 @@
         ds.entities.add({
           id: src.id,
           name: src.name,
-          position: Cesium.Cartesian3.fromDegrees(src.lon, src.lat, src.releaseHeight + 12),
+          position: Cesium.Cartesian3.fromDegrees(src.lon, src.lat, src.releaseHeight + 14),
           point: {
             pixelSize: isStack ? 14 : 12,
             color: isStack ? Cesium.Color.RED : Cesium.Color.ORANGE,
@@ -567,7 +590,7 @@
       });
     }
 
-    // 2. Render 1 to 10 km Spatial Rings using 3D glow polylines
+    // Render 1 to 10 km Spatial Rings
     function renderBufferRings(centerLat, centerLon) {
       const ds = dataSources.rings;
       ds.entities.removeAll();
@@ -622,7 +645,7 @@
       }
     }
 
-    // 3. Render Physically-Proportioned Atmospheric Dispersion Contours (AERMOD/CALPUFF Ground Footprint)
+    // Render Plume
     let cachedPlumePoints = [];
     function computeAndRenderPlume(centerLat, centerLon) {
       const ds = dataSources.plume;
@@ -658,7 +681,6 @@
               radiusM = 240;
             }
 
-            // Ground-level isopleth disk (Semi-transparent atmospheric footprint)
             ds.entities.add({
               position: Cesium.Cartesian3.fromDegrees(ptLon, ptLat, 3),
               ellipse: {
@@ -688,7 +710,7 @@
       }
     }
 
-    // 4. Render Back-Trajectory (HYSPLIT 72-hour kinematic path)
+    // Render Back-Trajectory
     function renderBackTrajectory(startLat, startLon) {
       const ds = dataSources.trajectory;
       ds.entities.removeAll();
@@ -736,7 +758,7 @@
       });
     }
 
-    // 5. Populate 1 km - 10 km Directional Table
+    // Matrix Table
     function populateMatrixTable(centerLat, centerLon) {
       const radialTable = odourEngine.generateRadialMatrix(centerLat, centerLon);
       const tbody = document.getElementById('matrixTableBody');
@@ -802,31 +824,8 @@
       populateMatrixTable(facilityCenter.lat, facilityCenter.lon);
     }
 
-    function exportGeoJson() {
-      const geoJson = {
-        type: "FeatureCollection",
-        features: cachedPlumePoints.map(pt => ({
-          type: "Feature",
-          geometry: {
-            type: "Point",
-            coordinates: [pt.lon, pt.lat]
-          },
-          properties: {
-            concentrationOU: pt.concOU,
-            distanceKm: pt.distKm
-          }
-        }))
-      };
-
-      const blob = new Blob([JSON.stringify(geoJson, null, 2)], { type: 'application/json' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = `odour_dispersion_10km_${Date.now()}.geojson`;
-      link.click();
-    }
-
     refreshLiveData();
-    setTimeout(flyToCloseFactory, 1500);
+    setTimeout(flyToChimneyStack, 1500);
   </script>
 </body>
 </html>
