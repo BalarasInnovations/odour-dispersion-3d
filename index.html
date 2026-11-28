@@ -512,27 +512,17 @@
       });
 
       // RECEPTOR 2: International Model School & Sports Campus (~1.8 km NE)
-      // School Academic Building (L-shaped multi-story complex)
+      // LOD3/LOD4 Architectural GLB Model: Terracotta Academic Hall, Window Strips, L-Wing, Clock Tower & Gym
       ds.entities.add({
-        name: "Greenfield Public School - Academic Block (SR-2)",
-        position: Cesium.Cartesian3.fromDegrees(77.2285, 28.6360, 15),
-        box: {
-          dimensions: new Cesium.Cartesian3(110.0, 45.0, 30.0),
-          material: Cesium.Color.fromCssColorString('#facc15'),
-          outline: true,
-          outlineColor: Cesium.Color.fromCssColorString('#ca8a04')
-        }
-      });
-
-      // School Indoor Sports Gymnasium & Auditorium
-      ds.entities.add({
-        name: "School Sports Complex & Indoor Arena",
-        position: Cesium.Cartesian3.fromDegrees(77.2298, 28.6355, 12),
-        box: {
-          dimensions: new Cesium.Cartesian3(65.0, 50.0, 24.0),
-          material: Cesium.Color.fromCssColorString('#fb923c'),
-          outline: true,
-          outlineColor: Cesium.Color.fromCssColorString('#c2410c')
+        name: "Greenfield Public School - Architectural Campus (LOD4 Digital Twin)",
+        position: Cesium.Cartesian3.fromDegrees(77.2285, 28.6360, 0),
+        model: {
+          uri: 'models/school_lod4.glb',
+          minimumPixelSize: 64,
+          maximumScale: 20000,
+          scale: 1.0,
+          runAnimations: false,
+          shadows: Cesium.ShadowMode.ENABLED
         }
       });
 
@@ -553,19 +543,25 @@
 
       const schoolConc = odourEngine.calculateConcentrationAt(28.6360, 77.2285, 1.5);
       ds.entities.add({
-        position: Cesium.Cartesian3.fromDegrees(77.2285, 28.6360, 42),
+        position: Cesium.Cartesian3.fromDegrees(77.2285, 28.6360, 48),
+        point: {
+          pixelSize: 12,
+          color: Cesium.Color.fromCssColorString('#facc15'),
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 2
+        },
         label: {
-          text: `🏫 Greenfield Public School (SR-2)\nImpact: ${schoolConc} OU/m³ (Safe Zone)`,
-          font: 'bold 11px sans-serif',
+          text: `🏫 Greenfield Public School (SR-2) [LOD4]\nImpact: ${schoolConc} OU/m³ (Safe Zone)`,
+          font: 'bold 12px sans-serif',
           fillColor: Cesium.Color.WHITE,
           outlineColor: Cesium.Color.BLACK,
           outlineWidth: 3,
           style: Cesium.LabelStyle.FILL_AND_OUTLINE,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+          pixelOffset: new Cesium.Cartesian2(0, -12),
           showBackground: true,
-          backgroundColor: Cesium.Color.fromCssColorString('rgba(15,23,42,0.9)'),
-          backgroundPadding: new Cesium.Cartesian2(6, 4),
-          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(50.0, 15000.0)
+          backgroundColor: Cesium.Color.fromCssColorString('rgba(15,23,42,0.92)'),
+          backgroundPadding: new Cesium.Cartesian2(8, 5)
         }
       });
 
@@ -604,30 +600,39 @@
       });
 
       // RECEPTOR 4: Central Commercial Mall & Public Metro Hub (~2.8 km South)
+      // LOD3/LOD4 Architectural GLB Model: Retail Podium, Glass Atrium Vault, Multiplex Cinema, Solar Roof & Grand Canopy
       ds.entities.add({
-        name: "City Center Commercial Hub & Mall (SR-4)",
-        position: Cesium.Cartesian3.fromDegrees(77.2160, 28.6010, 12),
-        box: {
-          dimensions: new Cesium.Cartesian3(110.0, 75.0, 24.0),
-          material: Cesium.Color.fromCssColorString('#475569'),
-          outline: true,
-          outlineColor: Cesium.Color.fromCssColorString('#f59e0b')
+        name: "City Center Commercial Hub & Mall (LOD4 Digital Twin)",
+        position: Cesium.Cartesian3.fromDegrees(77.2160, 28.6010, 0),
+        model: {
+          uri: 'models/mall_lod4.glb',
+          minimumPixelSize: 64,
+          maximumScale: 20000,
+          scale: 1.0,
+          runAnimations: false,
+          shadows: Cesium.ShadowMode.ENABLED
         }
       });
       ds.entities.add({
-        position: Cesium.Cartesian3.fromDegrees(77.2160, 28.6010, 32),
+        position: Cesium.Cartesian3.fromDegrees(77.2160, 28.6010, 42),
+        point: {
+          pixelSize: 12,
+          color: Cesium.Color.fromCssColorString('#f59e0b'),
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 2
+        },
         label: {
-          text: `🛍️ City Center Mall & Metro Station (SR-4)\nPublic Assembly Zone`,
-          font: 'bold 11px sans-serif',
+          text: `🛍️ City Center Mall & Metro Station (SR-4) [LOD4]\nPublic Assembly & Commercial Zone`,
+          font: 'bold 12px sans-serif',
           fillColor: Cesium.Color.WHITE,
           outlineColor: Cesium.Color.BLACK,
           outlineWidth: 3,
           style: Cesium.LabelStyle.FILL_AND_OUTLINE,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+          pixelOffset: new Cesium.Cartesian2(0, -12),
           showBackground: true,
-          backgroundColor: Cesium.Color.fromCssColorString('rgba(15,23,42,0.9)'),
-          backgroundPadding: new Cesium.Cartesian2(6, 4),
-          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(100.0, 12000.0)
+          backgroundColor: Cesium.Color.fromCssColorString('rgba(15,23,42,0.92)'),
+          backgroundPadding: new Cesium.Cartesian2(8, 5)
         }
       });
     }

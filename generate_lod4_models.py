@@ -403,6 +403,127 @@ def generate_factory_complex_model(output_path):
         
     build_glb(meshes, materials, output_path)
 
+# ==============================================================================
+# MODEL 4: INTERNATIONAL MODEL SCHOOL & SPORTS CAMPUS (LOD3 / LOD4)
+# ==============================================================================
+def generate_school_model(output_path):
+    materials = [
+        # 0: School Terracotta / Warm Brick Wall
+        {"name": "WarmBrick", "pbrMetallicRoughness": {"baseColorFactor": [0.82, 0.45, 0.22, 1.0], "metallicFactor": 0.1, "roughnessFactor": 0.7}},
+        # 1: Clean Architectural Concrete Accent
+        {"name": "ConcreteTrim", "pbrMetallicRoughness": {"baseColorFactor": [0.92, 0.92, 0.90, 1.0], "metallicFactor": 0.15, "roughnessFactor": 0.4}},
+        # 2: Classroom Window Glazing Strips
+        {"name": "SchoolGlass", "pbrMetallicRoughness": {"baseColorFactor": [0.20, 0.55, 0.85, 0.85], "metallicFactor": 0.8, "roughnessFactor": 0.1}},
+        # 3: Pitched Sloped Tile Roof (Red/Orange clay tile)
+        {"name": "PitchedRoof", "pbrMetallicRoughness": {"baseColorFactor": [0.68, 0.24, 0.18, 1.0], "metallicFactor": 0.1, "roughnessFactor": 0.6}},
+        # 4: Indoor Sports Arena Barrel / Dome Roof (Curved Metal)
+        {"name": "GymRoofMetal", "pbrMetallicRoughness": {"baseColorFactor": [0.35, 0.65, 0.75, 1.0], "metallicFactor": 0.6, "roughnessFactor": 0.3}},
+        # 5: Clock Tower / Bell Tower Accent (Copper/Bronze)
+        {"name": "ClockBronze", "pbrMetallicRoughness": {"baseColorFactor": [0.88, 0.72, 0.35, 1.0], "metallicFactor": 0.7, "roughnessFactor": 0.3}}
+    ]
+    
+    meshes = []
+    
+    # Academic Main Wing (East-West: 85m x 30m x 18m)
+    p, n, i = create_box(0, 0, 0, 85, 18, 30)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 0})
+    
+    # Classroom Window Rows (Front & Back, 3 floors)
+    for fl_y in [3, 8, 13]:
+        p, n, i = create_box(0, fl_y, 15.2, 80, 2.4, 0.6)
+        meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 2})
+        p, n, i = create_box(0, fl_y, -15.2, 80, 2.4, 0.6)
+        meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 2})
+        
+    # Academic Sloped Pitched Roof
+    p, n, i = create_box(0, 18, 0, 89, 4.5, 34)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 3})
+    
+    # North-South Library & STEM Laboratory Wing (L-shape connector: 32m x 25m x 15m)
+    p, n, i = create_box(-35, 0, 25, 30, 15, 25)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 0})
+    # STEM Wing Windows
+    for fl_y in [3, 8]:
+        p, n, i = create_box(-35, fl_y, 37.7, 26, 2.2, 0.6)
+        meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 2})
+    p, n, i = create_box(-35, 15, 25, 33, 3.5, 28)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 3})
+    
+    # Central Clock & Campanile Tower (6m x 6m x 32m)
+    p, n, i = create_box(0, 18, 0, 8, 14, 8)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 1})
+    # Clock dials (Front & Back)
+    p, n, i = create_cylinder(0, 27, 4.2, 1.8, 1.8, 0.4, segments=20)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 5})
+    # Spire
+    p, n, i = create_cylinder(0, 32, 0, 3.8, 0.2, 5.0, segments=16)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 5})
+    
+    # Indoor Sports Gymnasium & Swimming Arena (50m x 35m x 14m)
+    p, n, i = create_box(52, 0, 5, 45, 12, 35)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 1})
+    # Gym Barrel/Curved Roof
+    p, n, i = create_cylinder(52, 12, 5, 18, 18, 3.5, segments=28)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 4})
+    
+    build_glb(meshes, materials, output_path)
+
+# ==============================================================================
+# MODEL 5: CITY CENTER COMMERCIAL MALL & METRO TRANSIT HUB (LOD3 / LOD4)
+# ==============================================================================
+def generate_mall_model(output_path):
+    materials = [
+        # 0: Modern Mall Stone / Terrazzo Facade
+        {"name": "MallFacade", "pbrMetallicRoughness": {"baseColorFactor": [0.90, 0.90, 0.92, 1.0], "metallicFactor": 0.15, "roughnessFactor": 0.35}},
+        # 1: Expansive Curved Glass Atrium Skylight
+        {"name": "AtriumGlass", "pbrMetallicRoughness": {"baseColorFactor": [0.10, 0.60, 0.80, 0.80], "metallicFactor": 0.85, "roughnessFactor": 0.08}},
+        # 2: Retail Brand Display Windows / Storefronts
+        {"name": "StorefrontDisplay", "pbrMetallicRoughness": {"baseColorFactor": [0.95, 0.82, 0.30, 0.9], "metallicFactor": 0.4, "roughnessFactor": 0.2}},
+        # 3: Rooftop Cinema Multiplex & Plant Deck
+        {"name": "MultiplexBox", "pbrMetallicRoughness": {"baseColorFactor": [0.18, 0.20, 0.25, 1.0], "metallicFactor": 0.5, "roughnessFactor": 0.5}},
+        # 4: Entrance Canopy / Copper Architectural Bracing
+        {"name": "CanopyMetal", "pbrMetallicRoughness": {"baseColorFactor": [0.85, 0.45, 0.15, 1.0], "metallicFactor": 0.8, "roughnessFactor": 0.25}},
+        # 5: Rooftop HVAC Chillers & Solar Array
+        {"name": "RooftopSolar", "pbrMetallicRoughness": {"baseColorFactor": [0.12, 0.18, 0.35, 1.0], "metallicFactor": 0.7, "roughnessFactor": 0.2}}
+    ]
+    
+    meshes = []
+    
+    # Main Multi-Level Retail Podium (120m x 80m x 16m)
+    p, n, i = create_box(0, 0, 0, 120, 16, 80)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 0})
+    
+    # Ground & 1st Floor Continuous Glass Display Arcade (Front & Sides)
+    p, n, i = create_box(0, 1.5, 40.5, 112, 7.0, 0.8)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 2})
+    p, n, i = create_box(-60.5, 1.5, 0, 0.8, 7.0, 72)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 2})
+    p, n, i = create_box(60.5, 1.5, 0, 0.8, 7.0, 72)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 2})
+    
+    # Grand Central Atrium Glass Dome / Vault (45m x 30m x 8m on roof)
+    p, n, i = create_cylinder(0, 16, 0, 22, 16, 7.0, segments=32)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 1})
+    
+    # Rooftop Multiplex Cinema Block (Rear Wing: 55m x 40m x 12m, elevation 16 to 28m)
+    p, n, i = create_box(-28, 16, -18, 55, 12, 38)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 3})
+    
+    # Rooftop Solar PV Canopy Panels
+    for sx in [15, 30, 45]:
+        p, n, i = create_box(sx, 17.5, -18, 10, 0.8, 32)
+        meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 5})
+        
+    # Grand Front Cantilevered Canopy / Porte-Cochere (35m x 18m x 3m)
+    p, n, i = create_box(0, 8.5, 48, 38, 2.0, 16)
+    meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 4})
+    # Structural Canopy Columns
+    for cx in [-16, 16]:
+        p, n, i = create_cylinder(cx, 0, 54, 1.2, 1.2, 8.5, segments=16)
+        meshes.append({'positions': p, 'normals': n, 'indices': i, 'material_idx': 4})
+        
+    build_glb(meshes, materials, output_path)
+
 if __name__ == '__main__':
     models_dir = r"C:\Users\TLN RAO\.gemini\antigravity\scratch\cesium-xweather\models"
     os.makedirs(models_dir, exist_ok=True)
@@ -410,4 +531,6 @@ if __name__ == '__main__':
     generate_hospital_model(os.path.join(models_dir, "hospital_lod4.glb"))
     generate_chimney_model(os.path.join(models_dir, "chimney_lod4.glb"))
     generate_factory_complex_model(os.path.join(models_dir, "factory_complex_lod4.glb"))
-    print("All LOD3/LOD4 Architectural GLB Models Created Successfully!")
+    generate_school_model(os.path.join(models_dir, "school_lod4.glb"))
+    generate_mall_model(os.path.join(models_dir, "mall_lod4.glb"))
+    print("All 5 LOD3/LOD4 Architectural GLB Models Created Successfully!")
