@@ -1259,12 +1259,17 @@
         }, i * 350);
       }
 
-      // Fly camera to vantage overview looking along the plume transport vector to the hospital
+      // Fly camera to a balanced overview centering both the plant and hospital across the transport corridor
+      flyToCenteredOverview();
+    }
+
+    function flyToCenteredOverview() {
+      // Perfectly centers the entire dispersion transport corridor (Plant + 4 Receptors) in the visual viewport
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(77.2180, 28.6280, 1600),
+        destination: Cesium.Cartesian3.fromDegrees(77.2030, 28.6010, 5200),
         orientation: {
-          heading: Cesium.Math.toRadians(218), // Look down the transport vector toward hospital
-          pitch: Cesium.Math.toRadians(-38),
+          heading: Cesium.Math.toRadians(18), // Look gently North-Northeast along the corridor
+          pitch: Cesium.Math.toRadians(-46),
           roll: 0.0
         }
       });
@@ -1279,13 +1284,13 @@
       const windDirRad = (odourEngine.metData.windDirection || 38.0) * Math.PI / 180;
       // Dispersion travel direction is downwind: windDir + 180 deg
       const downwindAngle = windDirRad + Math.PI;
-      const speed = Math.max(3.0, (odourEngine.metData.windSpeed || 3.3) * (isBurst ? 1.4 : 1.0));
+      const speed = Math.max(3.2, (odourEngine.metData.windSpeed || 3.3) * (isBurst ? 1.35 : 1.0));
 
       // Small Gaussian perturbation for plume meander
-      const meander = (Math.random() - 0.5) * 0.18;
+      const meander = (Math.random() - 0.5) * 0.16;
       const angle = downwindAngle + meander;
-      const vx = speed * Math.sin(angle); // East-West velocity component (m/s)
-      const vy = speed * Math.cos(angle); // North-South velocity component (m/s)
+      const vx = speed * Math.sin(angle);
+      const vy = speed * Math.cos(angle);
 
       const puff = {
         lon: originLon,
@@ -1293,12 +1298,14 @@
         alt: originAlt,
         vx: vx,
         vy: vy,
-        vz: (Math.random() - 0.5) * 0.3,
+        vz: (Math.random() - 0.5) * 0.25,
         ageSeconds: 0,
-        maxLifeSeconds: isBurst ? 140 : 110,
+        maxLifeSeconds: isBurst ? 160 : 130,
         emissionRate: emissionRateOU,
-        radius: isBurst ? 50 : 35,
-        concentrationOU: emissionRateOU / 4000.0,
+        initialRadius: isBurst ? 45 : 30,
+        radius: isBurst ? 45 : 30,
+        wavePhase: Math.random() * Math.PI * 2,
+        concentrationOU: emissionRateOU / 3500.0,
         entity: null
       };
 
@@ -1308,20 +1315,28 @@
         }, false),
         ellipsoid: {
           radii: new Cesium.CallbackProperty(() => {
-            const r = puff.radius;
+            // Wave nature pulsating expansion: breathing sinusoidal wave rhythm as the puff travels
+            const waveScale = 1.0 + 0.18 * Math.sin(puff.ageSeconds * 2.8 + puff.wavePhase);
+            const r = puff.radius * waveScale;
             return new Cesium.Cartesian3(r, r, r * 0.65);
           }, false),
           material: new Cesium.ColorMaterialProperty(
             new Cesium.CallbackProperty(() => {
-              const alpha = Math.max(0.15, (1 - (puff.ageSeconds / puff.maxLifeSeconds)) * 0.55);
+              // Smooth atmospheric fading curve: high opacity near source, fading softly downwind to the hospital
+              const lifeFrac = Math.min(1.0, puff.ageSeconds / puff.maxLifeSeconds);
+              // Wave pulsating alpha fading
+              const waveAlpha = 0.85 + 0.15 * Math.cos(puff.ageSeconds * 2.8 + puff.wavePhase);
+              const alpha = Math.max(0.04, (1.0 - Math.pow(lifeFrac, 0.75)) * 0.62 * waveAlpha);
+
               if (puff.concentrationOU >= 5.0) {
-                return Cesium.Color.fromCssColorString('rgba(239, 68, 68, ' + alpha + ')');
+                return Cesium.Color.fromCssColorString('rgba(239, 68, 68, ' + alpha + ')'); // Vibrant Core Red
               } else if (puff.concentrationOU >= 3.0) {
-                return Cesium.Color.fromCssColorString('rgba(249, 115, 22, ' + alpha + ')');
+                return Cesium.Color.fromCssColorString('rgba(249, 115, 22, ' + alpha + ')'); // Nuisance Orange
               } else if (puff.concentrationOU >= 1.0) {
-                return Cesium.Color.fromCssColorString('rgba(234, 179, 8, ' + alpha + ')');
+                return Cesium.Color.fromCssColorString('rgba(234, 179, 8, ' + alpha + ')');  // Threshold Amber
               }
-              return Cesium.Color.fromCssColorString('rgba(16, 185, 129, ' + alpha + ')');
+              // Soft diluting Cyan-Emerald wave mist reaching the hospital boundary
+              return Cesium.Color.fromCssColorString('rgba(56, 189, 248, ' + alpha + ')');
             }, false)
           )
         }
@@ -1340,8 +1355,8 @@
 
       if (!isSimRunning) return;
 
-      // 1. Continuous Puff Ejection Cycle from 45m Stack & Landfill Area
-      if (now - lastPuffEmissionTime > 1200) {
+      // 1. Continuous Puff Ejection Cycle from 45m Stack, STP & Landfill
+      if (now - lastPuffEmissionTime > 1100) {
         lastPuffEmissionTime = now;
         spawnOdourPuff(77.2210, 28.6320, 48, 62000); // 45m Chimney Stack
         spawnOdourPuff(77.2088, 28.6184, 8, 28000);  // STP Aeration basin
@@ -1366,10 +1381,10 @@
         p.lon += dLon;
         p.alt += p.vz * dt;
 
-        // Pasquill Gaussian horizontal & vertical expansion
-        p.radius += dt * 3.8;
-        // Atmospheric dilution and photolytic chemical decay
-        p.concentrationOU *= Math.exp(-0.015 * dt);
+        // Wave dispersion expansion: gradual radial spread as the puff travels to the hospital
+        p.radius += dt * 3.6;
+        // Exponential dilution and photolytic chemical decay
+        p.concentrationOU *= Math.exp(-0.016 * dt);
 
         // 3. Real-time Proximity Detection against Sensitive Receptors
         sensorReceptors.forEach(rcp => {
@@ -1380,7 +1395,7 @@
           if (dist < rcp.radiusM + p.radius) {
             // Receptor Sensor Interception Event!
             const hitConc = parseFloat((p.concentrationOU * (1 - dist / (rcp.radiusM + p.radius))).toFixed(1));
-            if (hitConc >= 0.8) {
+            if (hitConc >= 0.7) {
               triggerSensorPulse(rcp, hitConc);
             }
           }
@@ -1402,25 +1417,27 @@
       const hitCountEl = document.getElementById('valHitCount');
       if (hitCountEl) hitCountEl.textContent = `${receptorHitCount} Events (${rcp.name}: ${hitConc} OU/m³)`;
 
+      // Soft expanding ripple wave around the hospital upon odour arrival
       const alertEntity = dataSources.puffs.entities.add({
         position: Cesium.Cartesian3.fromDegrees(rcp.lon, rcp.lat, rcp.baseAlt + 12),
         ellipse: {
-          semiMinorAxis: 110,
-          semiMajorAxis: 110,
-          material: new Cesium.ColorMaterialProperty(Cesium.Color.fromCssColorString('rgba(239, 68, 68, 0.85)')),
+          semiMinorAxis: 130,
+          semiMajorAxis: 130,
+          material: new Cesium.ColorMaterialProperty(Cesium.Color.fromCssColorString('rgba(239, 68, 68, 0.75)')),
           outline: true,
           outlineColor: Cesium.Color.YELLOW,
-          outlineWidth: 4
+          outlineWidth: 3
         }
       });
 
       setTimeout(() => {
         dataSources.puffs.entities.remove(alertEntity);
-      }, 1000);
+      }, 1100);
     }
 
     refreshLiveData();
-    setTimeout(flyToHospitalReceptor, 1500);
+    // In the beginning, always render perfectly centered on the map displaying both the industrial complex and downwind receptors
+    setTimeout(flyToCenteredOverview, 1400);
   </script>
 </body>
 </html>
