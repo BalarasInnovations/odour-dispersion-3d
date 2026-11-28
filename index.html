@@ -383,11 +383,12 @@
 
     // Camera Navigation to Sensitive Receptors & Sources
     function flyToHospitalReceptor() {
+      // Offset slightly to the east (77.2032) so the hospital structure is positioned right of the floating left sidebar on all display resolutions
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(77.2021, 28.6068, 220),
+        destination: Cesium.Cartesian3.fromDegrees(77.2032, 28.6062, 230),
         orientation: {
-          heading: Cesium.Math.toRadians(340), // Direct LOS straight to hospital inpatient tower
-          pitch: Cesium.Math.toRadians(-34),
+          heading: Cesium.Math.toRadians(332), // Direct LOS straight to hospital inpatient tower
+          pitch: Cesium.Math.toRadians(-33),
           roll: 0.0
         }
       });
