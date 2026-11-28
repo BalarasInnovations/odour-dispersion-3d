@@ -114,6 +114,7 @@
       border-radius: 50%;
     }
     .badge-buildings { background: #ec4899; box-shadow: 0 0 8px #ec4899; }
+    .badge-receptors { background: #3b82f6; box-shadow: 0 0 8px #3b82f6; }
     .badge-sources { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
     .badge-plume { background: #a855f7; box-shadow: 0 0 8px #a855f7; }
     .badge-iso { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
@@ -198,7 +199,7 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg>
       Industrial Odour Dispersion 3D
     </h2>
-    <div class="subtitle">Balaras Innovations · Complete 3D Industrial Complex & Visualisation</div>
+    <div class="subtitle">Balaras Innovations · 3D Factory & Sensitive Receptor Infrastructure</div>
 
     <div class="status-badge" id="liveApiStatus">
       <span>●</span> <span id="statusText">Open-Meteo Live API Active (Client-Side)</span>
@@ -232,17 +233,25 @@
       </div>
     </div>
 
-    <!-- GIS Plume Layers -->
+    <!-- GIS Plume & Infrastructure Layers -->
     <div class="section-title">
-      <span>3D Industrial & Plume Layers</span>
+      <span>3D Infrastructure & GIS Layers</span>
     </div>
 
     <div class="layer-item">
       <div class="layer-label">
         <span class="badge badge-buildings"></span>
-        <span>Complete 3D Industrial Infrastructure</span>
+        <span>3D Industrial Complex (Factory/STP/Landfill)</span>
       </div>
       <input type="checkbox" id="toggle-buildings" checked>
+    </div>
+
+    <div class="layer-item">
+      <div class="layer-label">
+        <span class="badge badge-receptors"></span>
+        <span>3D Sensitive Receptors (Hospitals, Schools)</span>
+      </div>
+      <input type="checkbox" id="toggle-receptors" checked>
     </div>
 
     <div class="layer-item">
@@ -279,9 +288,9 @@
 
     <!-- Camera Navigation Buttons -->
     <div class="btn-group">
+      <button class="btn" onclick="flyToHospitalReceptor()">🏥 City Hospital (SR-1)</button>
+      <button class="btn" onclick="flyToSchoolReceptor()">🏫 Model School (SR-2)</button>
       <button class="btn" onclick="flyToChimneyStack()">🏭 45m Stack & Factory</button>
-      <button class="btn" onclick="flyToSTPClarifiers()">💧 STP Plant Complex</button>
-      <button class="btn" onclick="flyToLandfillCell()">🗑️ Landfill Facility</button>
       <button class="btn" onclick="flyToOverview()">🌍 10 km Regional View</button>
     </div>
 
@@ -350,6 +359,7 @@
 
     const dataSources = {
       buildings: new Cesium.CustomDataSource('buildings'),
+      receptors: new Cesium.CustomDataSource('receptors'),
       sources: new Cesium.CustomDataSource('sources'),
       plume: new Cesium.CustomDataSource('plume'),
       rings: new Cesium.CustomDataSource('rings'),
@@ -359,6 +369,7 @@
     Object.values(dataSources).forEach(ds => viewer.dataSources.add(ds));
 
     document.getElementById('toggle-buildings').addEventListener('change', e => dataSources.buildings.show = e.target.checked);
+    document.getElementById('toggle-receptors').addEventListener('change', e => dataSources.receptors.show = e.target.checked);
     document.getElementById('toggle-sources').addEventListener('change', e => dataSources.sources.show = e.target.checked);
     document.getElementById('toggle-plume').addEventListener('change', e => dataSources.plume.show = e.target.checked);
     document.getElementById('toggle-rings').addEventListener('change', e => dataSources.rings.show = e.target.checked);
@@ -366,34 +377,35 @@
 
     const facilityCenter = { lat: 28.6250, lon: 77.2150 };
 
-    function flyToChimneyStack() {
+    // Camera Navigation to Sensitive Receptors & Sources
+    function flyToHospitalReceptor() {
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(77.2240, 28.6295, 450),
+        destination: Cesium.Cartesian3.fromDegrees(77.2025, 28.6080, 420),
         orientation: {
-          heading: Cesium.Math.toRadians(325),
-          pitch: Cesium.Math.toRadians(-26),
-          roll: 0.0
-        }
-      });
-    }
-
-    function flyToSTPClarifiers() {
-      viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(77.2115, 28.6155, 420),
-        orientation: {
-          heading: Cesium.Math.toRadians(320),
+          heading: Cesium.Math.toRadians(335),
           pitch: Cesium.Math.toRadians(-28),
           roll: 0.0
         }
       });
     }
 
-    function flyToLandfillCell() {
+    function flyToSchoolReceptor() {
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(77.2195, 28.6210, 520),
+        destination: Cesium.Cartesian3.fromDegrees(77.2305, 28.6345, 380),
         orientation: {
-          heading: Cesium.Math.toRadians(330),
-          pitch: Cesium.Math.toRadians(-30),
+          heading: Cesium.Math.toRadians(290),
+          pitch: Cesium.Math.toRadians(-26),
+          roll: 0.0
+        }
+      });
+    }
+
+    function flyToChimneyStack() {
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(77.2240, 28.6295, 450),
+        orientation: {
+          heading: Cesium.Math.toRadians(325),
+          pitch: Cesium.Math.toRadians(-26),
           roll: 0.0
         }
       });
@@ -410,15 +422,196 @@
       });
     }
 
-    // Comprehensive 3D Industrial Architecture Across ALL Three Facility Locations
+    // 1. Render 3D Sensitive Receptors (Hospitals, Schools, Residential Towers, Commercial Complex)
+    function render3DSensitiveReceptors() {
+      const ds = dataSources.receptors;
+      ds.entities.removeAll();
+
+      // RECEPTOR 1: Multi-Wing General Hospital & Medical Trauma Center (Downwind Sensitive Zone ~2.2 km SW)
+      // Main Inpatient Tower (35m tall, clean hospital white)
+      ds.entities.add({
+        name: "Metro General Hospital - Inpatient Tower (SR-1)",
+        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 17.5),
+        box: {
+          dimensions: new Cesium.Cartesian3(80.0, 50.0, 35.0),
+          material: Cesium.Color.fromCssColorString('#f8fafc'),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString('#0284c7')
+        }
+      });
+
+      // Hospital Emergency Wing & Trauma Center
+      ds.entities.add({
+        name: "Hospital Emergency & Diagnostic Wing",
+        position: Cesium.Cartesian3.fromDegrees(77.2018, 28.6090, 8),
+        box: {
+          dimensions: new Cesium.Cartesian3(55.0, 40.0, 16.0),
+          material: Cesium.Color.fromCssColorString('#e2e8f0'),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString('#ef4444')
+        }
+      });
+
+      // Hospital Helipad Elevated Platform
+      ds.entities.add({
+        name: "Emergency Medical Helipad",
+        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 36),
+        cylinder: {
+          length: 2.0,
+          topRadius: 14.0,
+          bottomRadius: 14.0,
+          material: Cesium.Color.fromCssColorString('#dc2626'),
+          outline: true,
+          outlineColor: Cesium.Color.WHITE
+        }
+      });
+
+      // Hospital Receptor Label with Real-time Odour Level
+      const hospConc = odourEngine.calculateConcentrationAt(28.6095, 77.2010, 1.5);
+      ds.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 45),
+        label: {
+          text: `🏥 Metro General Hospital (SR-1)\nImpact: ${hospConc} OU/m³ (${hospConc >= 3.0 ? 'Exceedance Alert' : 'Compliant'})`,
+          font: 'bold 11px sans-serif',
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 3,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+          showBackground: true,
+          backgroundColor: hospConc >= 3.0 ? Cesium.Color.fromCssColorString('rgba(185,28,28,0.9)') : Cesium.Color.fromCssColorString('rgba(14,116,144,0.9)'),
+          backgroundPadding: new Cesium.Cartesian2(6, 4),
+          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(100.0, 12000.0)
+        }
+      });
+
+      // RECEPTOR 2: International Model School & Sports Campus (~1.8 km NE)
+      // School Academic Building (L-shaped multi-story complex)
+      ds.entities.add({
+        name: "Greenfield Public School - Academic Block (SR-2)",
+        position: Cesium.Cartesian3.fromDegrees(77.2285, 28.6360, 9),
+        box: {
+          dimensions: new Cesium.Cartesian3(90.0, 35.0, 18.0),
+          material: Cesium.Color.fromCssColorString('#fef08a'),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString('#ca8a04')
+        }
+      });
+
+      // School Indoor Sports Gymnasium & Auditorium
+      ds.entities.add({
+        name: "School Sports Complex & Indoor Arena",
+        position: Cesium.Cartesian3.fromDegrees(77.2295, 28.6355, 7),
+        box: {
+          dimensions: new Cesium.Cartesian3(50.0, 45.0, 14.0),
+          material: Cesium.Color.fromCssColorString('#fdba74'),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString('#c2410c')
+        }
+      });
+
+      // School Outdoor Track & Football Field
+      ds.entities.add({
+        name: "School Athletic Track & Sports Field",
+        polygon: {
+          hierarchy: Cesium.Cartesian3.fromDegreesArray([
+            77.2275, 28.6350,
+            77.2288, 28.6350,
+            77.2288, 28.6338,
+            77.2275, 28.6338
+          ]),
+          extrudedHeight: 1,
+          material: Cesium.Color.fromCssColorString('rgba(34, 197, 94, 0.75)')
+        }
+      });
+
+      const schoolConc = odourEngine.calculateConcentrationAt(28.6360, 77.2285, 1.5);
+      ds.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(77.2285, 28.6360, 26),
+        label: {
+          text: `🏫 Greenfield Public School (SR-2)\nImpact: ${schoolConc} OU/m³ (Safe Zone)`,
+          font: 'bold 11px sans-serif',
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 3,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+          showBackground: true,
+          backgroundColor: Cesium.Color.fromCssColorString('rgba(15,23,42,0.9)'),
+          backgroundPadding: new Cesium.Cartesian2(6, 4),
+          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(100.0, 12000.0)
+        }
+      });
+
+      // RECEPTOR 3: Residential Township (High-Rise Apartment Towers) (~1.5 km East)
+      const towerOffsets = [
+        [77.2310, 28.6230, 48], [77.2318, 28.6235, 52], [77.2325, 28.6225, 45]
+      ];
+      towerOffsets.forEach((t, idx) => {
+        ds.entities.add({
+          name: `Palm Heights Residential Tower ${idx+1}`,
+          position: Cesium.Cartesian3.fromDegrees(t[0], t[1], t[2] / 2),
+          box: {
+            dimensions: new Cesium.Cartesian3(32.0, 32.0, t[2]),
+            material: Cesium.Color.fromCssColorString('#94a3b8'),
+            outline: true,
+            outlineColor: Cesium.Color.fromCssColorString('#38bdf8')
+          }
+        });
+      });
+
+      ds.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(77.2318, 28.6230, 60),
+        label: {
+          text: `🏢 Palm Heights Residential Enclave (SR-3)\nPopulation: 4,500 Residents`,
+          font: 'bold 11px sans-serif',
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 3,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+          showBackground: true,
+          backgroundColor: Cesium.Color.fromCssColorString('rgba(15,23,42,0.9)'),
+          backgroundPadding: new Cesium.Cartesian2(6, 4),
+          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(100.0, 12000.0)
+        }
+      });
+
+      // RECEPTOR 4: Central Commercial Mall & Public Metro Hub (~2.8 km South)
+      ds.entities.add({
+        name: "City Center Commercial Hub & Mall (SR-4)",
+        position: Cesium.Cartesian3.fromDegrees(77.2160, 28.6010, 12),
+        box: {
+          dimensions: new Cesium.Cartesian3(110.0, 75.0, 24.0),
+          material: Cesium.Color.fromCssColorString('#475569'),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString('#f59e0b')
+        }
+      });
+      ds.entities.add({
+        position: Cesium.Cartesian3.fromDegrees(77.2160, 28.6010, 32),
+        label: {
+          text: `🛍️ City Center Mall & Metro Station (SR-4)\nPublic Assembly Zone`,
+          font: 'bold 11px sans-serif',
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 3,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+          showBackground: true,
+          backgroundColor: Cesium.Color.fromCssColorString('rgba(15,23,42,0.9)'),
+          backgroundPadding: new Cesium.Cartesian2(6, 4),
+          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(100.0, 12000.0)
+        }
+      });
+    }
+
+    // 2. Render 3D Industrial Complex Across ALL Three Zones
     function render3DFactoryComplex() {
       const ds = dataSources.buildings;
       ds.entities.removeAll();
 
-      // ==========================================
-      // ZONE 1: INDUSTRIAL MANUFACTURING COMPLEX (77.2210, 28.6320)
-      // ==========================================
-      // 1.1 Main Processing & Manufacturing Hall
+      // Zone 1: Factory Complex
       ds.entities.add({
         name: "Main Industrial Processing Plant",
         position: Cesium.Cartesian3.fromDegrees(77.2208, 28.6318, 14),
@@ -430,7 +623,6 @@
         }
       });
 
-      // 1.2 Biofilter & Chemical Scrubber Unit
       ds.entities.add({
         name: "Biofilter & Chemical Scrubber Unit",
         position: Cesium.Cartesian3.fromDegrees(77.2222, 28.6328, 9),
@@ -442,7 +634,6 @@
         }
       });
 
-      // 1.3 45m Prominent Industrial Stack (Red Chimney)
       ds.entities.add({
         name: "45m Industrial Emission Chimney",
         position: Cesium.Cartesian3.fromDegrees(77.2210, 28.6320, 22.5),
@@ -456,7 +647,6 @@
         }
       });
 
-      // 1.4 Stack Tip Thermal Plume
       ds.entities.add({
         name: "Stack Tip Thermal Plume",
         position: Cesium.Cartesian3.fromDegrees(77.2210, 28.6320, 52),
@@ -468,10 +658,7 @@
         }
       });
 
-      // 1.5 Industrial Storage Silos (Chemical & Raw Material Tanks)
-      const siloPositions = [
-        [77.2200, 28.6328], [77.2195, 28.6328], [77.2200, 28.6322], [77.2195, 28.6322]
-      ];
+      const siloPositions = [[77.2200, 28.6328], [77.2195, 28.6328], [77.2200, 28.6322], [77.2195, 28.6322]];
       siloPositions.forEach((pos, i) => {
         ds.entities.add({
           name: `Chemical Storage Silo ${i+1}`,
@@ -487,7 +674,6 @@
         });
       });
 
-      // 1.6 Warehouse Logistics & Loading Bay
       ds.entities.add({
         name: "Finished Goods Logistics Bay",
         position: Cesium.Cartesian3.fromDegrees(77.2202, 28.6308, 7),
@@ -499,10 +685,7 @@
         }
       });
 
-      // ==========================================
-      // ZONE 2: SEWAGE TREATMENT PLANT (STP) COMPLEX (77.2080, 28.6180)
-      // ==========================================
-      // 2.1 Primary Clarifier Basin 1
+      // Zone 2: STP
       ds.entities.add({
         name: "STP Primary Clarifier Basin 1",
         position: Cesium.Cartesian3.fromDegrees(77.2078, 28.6184, 3),
@@ -516,7 +699,6 @@
         }
       });
 
-      // 2.2 Secondary Clarifier Basin 2
       ds.entities.add({
         name: "STP Secondary Clarifier Basin 2",
         position: Cesium.Cartesian3.fromDegrees(77.2088, 28.6184, 3),
@@ -530,7 +712,6 @@
         }
       });
 
-      // 2.3 Activated Sludge Aeration Basins (Rectangular Biological Tank)
       ds.entities.add({
         name: "Activated Sludge Aeration Tank",
         position: Cesium.Cartesian3.fromDegrees(77.2083, 28.6174, 4),
@@ -542,7 +723,6 @@
         }
       });
 
-      // 2.4 Sludge Dewatering & Drying Beds
       ds.entities.add({
         name: "Sludge Drying Beds",
         polygon: {
@@ -557,7 +737,6 @@
         }
       });
 
-      // 2.5 Blower House & Pumping Station Building
       ds.entities.add({
         name: "STP Blower House & Control Center",
         position: Cesium.Cartesian3.fromDegrees(77.2095, 28.6175, 6),
@@ -569,7 +748,6 @@
         }
       });
 
-      // 2.6 Anaerobic Digester Dome (Biogas Tank)
       ds.entities.add({
         name: "Anaerobic Sludge Digester Dome",
         position: Cesium.Cartesian3.fromDegrees(77.2070, 28.6185, 12),
@@ -583,10 +761,7 @@
         }
       });
 
-      // ==========================================
-      // ZONE 3: LANDFILL & SOLID WASTE FACILITY (77.2150, 28.6250)
-      // ==========================================
-      // 3.1 Landfill Active Cell 3 (Elevated Tipping Face)
+      // Zone 3: Landfill
       ds.entities.add({
         name: "Landfill Active Cell 3 (Tipping Face)",
         polygon: {
@@ -603,7 +778,6 @@
         }
       });
 
-      // 3.2 Leachate Holding & Aeration Lagoon
       ds.entities.add({
         name: "Leachate Holding & Aeration Lagoon",
         polygon: {
@@ -620,7 +794,6 @@
         }
       });
 
-      // 3.3 Material Recovery Facility (MRF Shed)
       ds.entities.add({
         name: "Material Recovery Facility (MRF Shed)",
         position: Cesium.Cartesian3.fromDegrees(77.2140, 28.6275, 8),
@@ -632,7 +805,6 @@
         }
       });
 
-      // 3.4 Landfill Gas (LFG) Flare Skid
       ds.entities.add({
         name: "Landfill Gas (LFG) Flare Skid",
         position: Cesium.Cartesian3.fromDegrees(77.2125, 28.6255, 10),
@@ -646,7 +818,6 @@
         }
       });
 
-      // 3.5 Weighbridge & Vehicle Inspection Station
       ds.entities.add({
         name: "Weighbridge & Inbound Inspection Station",
         position: Cesium.Cartesian3.fromDegrees(77.2155, 28.6278, 4),
@@ -931,6 +1102,7 @@
       }
 
       render3DFactoryComplex();
+      render3DSensitiveReceptors();
       renderSources();
       renderBufferRings(facilityCenter.lat, facilityCenter.lon);
       computeAndRenderPlume(facilityCenter.lat, facilityCenter.lon);
@@ -939,7 +1111,7 @@
     }
 
     refreshLiveData();
-    setTimeout(flyToChimneyStack, 1500);
+    setTimeout(flyToHospitalReceptor, 1500);
   </script>
 </body>
 </html>
