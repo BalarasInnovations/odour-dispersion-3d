@@ -455,45 +455,21 @@
       ds.entities.removeAll();
 
       // RECEPTOR 1: Multi-Wing General Hospital & Medical Trauma Center (Downwind Sensitive Zone ~2.2 km SW)
-      // Main Inpatient Tower (45m tall, clean hospital white & cyan accents)
+      // LOD3/LOD4 Architectural GLB Model: Main Inpatient Tower, Glazed Windows, Emergency Wing, HVAC & Helipad
       ds.entities.add({
-        name: "Metro General Hospital - Main Inpatient Tower (SR-1)",
-        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 22.5),
-        box: {
-          dimensions: new Cesium.Cartesian3(120.0, 75.0, 45.0),
-          material: Cesium.Color.fromCssColorString('#f8fafc'),
-          outline: true,
-          outlineColor: Cesium.Color.fromCssColorString('#0284c7')
+        name: "Metro General Hospital - Architectural Complex (LOD4 Digital Twin)",
+        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 0),
+        model: {
+          uri: 'models/hospital_lod4.glb',
+          minimumPixelSize: 64,
+          maximumScale: 20000,
+          scale: 1.0,
+          runAnimations: false,
+          shadows: Cesium.ShadowMode.ENABLED
         }
       });
 
-      // Hospital Emergency Wing & Trauma Center
-      ds.entities.add({
-        name: "Hospital Emergency Wing & Trauma Center",
-        position: Cesium.Cartesian3.fromDegrees(77.2020, 28.6088, 12.5),
-        box: {
-          dimensions: new Cesium.Cartesian3(75.0, 50.0, 25.0),
-          material: Cesium.Color.fromCssColorString('#e2e8f0'),
-          outline: true,
-          outlineColor: Cesium.Color.fromCssColorString('#ef4444')
-        }
-      });
-
-      // Hospital Helipad Elevated Platform on Roof
-      ds.entities.add({
-        name: "Emergency Medical Helipad",
-        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 46.0),
-        cylinder: {
-          length: 2.0,
-          topRadius: 18.0,
-          bottomRadius: 18.0,
-          material: Cesium.Color.fromCssColorString('#dc2626'),
-          outline: true,
-          outlineColor: Cesium.Color.WHITE
-        }
-      });
-
-      // Prominent Hospital Medical Cross Ground Pad
+      // Hospital Campus Ground Footprint & Ambulance Bay
       ds.entities.add({
         name: "Hospital Campus Ambulance Bay & Courtyard",
         polygon: {
@@ -504,7 +480,7 @@
             77.1998, 28.6082
           ]),
           extrudedHeight: 2,
-          material: Cesium.Color.fromCssColorString('rgba(14, 165, 233, 0.35)'),
+          material: Cesium.Color.fromCssColorString('rgba(14, 165, 233, 0.25)'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#0284c7')
         }
@@ -513,11 +489,27 @@
       // Hospital Receptor Label with Real-time Odour Level
       const hospConc = odourEngine.calculateConcentrationAt(28.6095, 77.2010, 1.5);
       ds.entities.add({
-        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 58),
+        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 54),
         point: {
           pixelSize: 12,
           color: Cesium.Color.fromCssColorString('#ef4444'),
           outlineColor: Cesium.Color.WHITE,
+          outlineWidth: 2
+        },
+        label: {
+          text: `🏥 Metro General Hospital (SR-1) [LOD4]\nImpact: ${hospConc} OU/m³ (${hospConc >= 3.0 ? 'Exceedance Alert' : 'Compliant'})`,
+          font: 'bold 12px sans-serif',
+          fillColor: Cesium.Color.WHITE,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 3,
+          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+          verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+          pixelOffset: new Cesium.Cartesian2(0, -12),
+          showBackground: true,
+          backgroundColor: hospConc >= 3.0 ? Cesium.Color.fromCssColorString('rgba(185,28,28,0.92)') : Cesium.Color.fromCssColorString('rgba(14,116,144,0.92)'),
+          backgroundPadding: new Cesium.Cartesian2(8, 5)
+        }
+      });
           outlineWidth: 2
         },
         label: {
@@ -661,15 +653,17 @@
       const ds = dataSources.buildings;
       ds.entities.removeAll();
 
-      // Zone 1: Factory Complex
+      // Zone 1: LOD3/LOD4 Architectural Main Industrial Processing Hall & Stainless Silos
       ds.entities.add({
-        name: "Main Industrial Processing Plant",
-        position: Cesium.Cartesian3.fromDegrees(77.2208, 28.6318, 14),
-        box: {
-          dimensions: new Cesium.Cartesian3(120.0, 70.0, 28.0),
-          material: Cesium.Color.fromCssColorString('#334155'),
-          outline: true,
-          outlineColor: Cesium.Color.fromCssColorString('#94a3b8')
+        name: "Main Industrial Processing Complex & Silos (LOD4 Digital Twin)",
+        position: Cesium.Cartesian3.fromDegrees(77.2208, 28.6318, 0),
+        model: {
+          uri: 'models/factory_complex_lod4.glb',
+          minimumPixelSize: 64,
+          maximumScale: 20000,
+          scale: 1.0,
+          runAnimations: false,
+          shadows: Cesium.ShadowMode.ENABLED
         }
       });
 
@@ -684,16 +678,17 @@
         }
       });
 
+      // LOD3/LOD4 45m Aviation Tapered Chimney Stack with Catwalks & Access Ladders
       ds.entities.add({
-        name: "45m Industrial Emission Chimney",
-        position: Cesium.Cartesian3.fromDegrees(77.2210, 28.6320, 22.5),
-        cylinder: {
-          length: 45.0,
-          topRadius: 4.0,
-          bottomRadius: 6.5,
-          material: Cesium.Color.fromCssColorString('#dc2626'),
-          outline: true,
-          outlineColor: Cesium.Color.WHITE
+        name: "45m Industrial Emission Chimney (LOD4 Aviation Stack)",
+        position: Cesium.Cartesian3.fromDegrees(77.2210, 28.6320, 0),
+        model: {
+          uri: 'models/chimney_lod4.glb',
+          minimumPixelSize: 64,
+          maximumScale: 20000,
+          scale: 1.0,
+          runAnimations: false,
+          shadows: Cesium.ShadowMode.ENABLED
         }
       });
 
