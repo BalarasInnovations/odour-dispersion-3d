@@ -34,8 +34,13 @@ def build_glb(meshes, materials_list, output_path):
                 min_pos[i] = min(min_pos[i], p[i])
                 max_pos[i] = max(max_pos[i], p[i])
                 
+        min_norm = [float('inf')]*3
+        max_norm = [float('-inf')]*3
         for n in mesh['normals']:
             norm_data += struct.pack('<fff', n[0], n[1], n[2])
+            for i in range(3):
+                min_norm[i] = min(min_norm[i], n[i])
+                max_norm[i] = max(max_norm[i], n[i])
             
         max_idx = 0
         min_idx = float('inf')
@@ -100,7 +105,9 @@ def build_glb(meshes, materials_list, output_path):
             "byteOffset": 0,
             "componentType": 5126, # FLOAT
             "count": len(mesh['normals']),
-            "type": "VEC3"
+            "type": "VEC3",
+            "max": max_norm,
+            "min": min_norm
         })
         
         acc_idx_idx = len(accessors)
