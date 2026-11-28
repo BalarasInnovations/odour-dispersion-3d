@@ -198,7 +198,7 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg>
       Industrial Odour Dispersion 3D
     </h2>
-    <div class="subtitle">Balaras Innovations · Calibrated Atmospheric Dilution & GIS Visualisation</div>
+    <div class="subtitle">Balaras Innovations · Complete 3D Industrial Complex & Visualisation</div>
 
     <div class="status-badge" id="liveApiStatus">
       <span>●</span> <span id="statusText">Open-Meteo Live API Active (Client-Side)</span>
@@ -240,7 +240,7 @@
     <div class="layer-item">
       <div class="layer-label">
         <span class="badge badge-buildings"></span>
-        <span>3D Factory Complex, Tanks & Stacks</span>
+        <span>Complete 3D Industrial Infrastructure</span>
       </div>
       <input type="checkbox" id="toggle-buildings" checked>
     </div>
@@ -280,8 +280,8 @@
     <!-- Camera Navigation Buttons -->
     <div class="btn-group">
       <button class="btn" onclick="flyToChimneyStack()">🏭 45m Stack & Factory</button>
-      <button class="btn" onclick="flyToSTPClarifiers()">💧 STP Aeration Tanks</button>
-      <button class="btn" onclick="flyToLandfillCell()">🗑️ Landfill Active Cell</button>
+      <button class="btn" onclick="flyToSTPClarifiers()">💧 STP Plant Complex</button>
+      <button class="btn" onclick="flyToLandfillCell()">🗑️ Landfill Facility</button>
       <button class="btn" onclick="flyToOverview()">🌍 10 km Regional View</button>
     </div>
 
@@ -366,43 +366,39 @@
 
     const facilityCenter = { lat: 28.6250, lon: 77.2150 };
 
-    // 1. Camera FlyTo: Factory Processing Shed & 45m Stack
     function flyToChimneyStack() {
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(77.2232, 28.6305, 380),
+        destination: Cesium.Cartesian3.fromDegrees(77.2240, 28.6295, 450),
         orientation: {
-          heading: Cesium.Math.toRadians(320),
-          pitch: Cesium.Math.toRadians(-24),
+          heading: Cesium.Math.toRadians(325),
+          pitch: Cesium.Math.toRadians(-26),
           roll: 0.0
         }
       });
     }
 
-    // 2. Camera FlyTo: STP Clarifiers
     function flyToSTPClarifiers() {
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(77.2105, 28.6165, 320),
+        destination: Cesium.Cartesian3.fromDegrees(77.2115, 28.6155, 420),
         orientation: {
-          heading: Cesium.Math.toRadians(315),
+          heading: Cesium.Math.toRadians(320),
+          pitch: Cesium.Math.toRadians(-28),
+          roll: 0.0
+        }
+      });
+    }
+
+    function flyToLandfillCell() {
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(77.2195, 28.6210, 520),
+        orientation: {
+          heading: Cesium.Math.toRadians(330),
           pitch: Cesium.Math.toRadians(-30),
           roll: 0.0
         }
       });
     }
 
-    // 3. Camera FlyTo: Landfill Active Face
-    function flyToLandfillCell() {
-      viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(77.2185, 28.6220, 480),
-        orientation: {
-          heading: Cesium.Math.toRadians(330),
-          pitch: Cesium.Math.toRadians(-32),
-          roll: 0.0
-        }
-      });
-    }
-
-    // 4. Camera FlyTo: 10 km Overview
     function flyToOverview() {
       viewer.camera.flyTo({
         destination: Cesium.Cartesian3.fromDegrees(facilityCenter.lon, facilityCenter.lat - 0.08, 12000),
@@ -414,12 +410,15 @@
       });
     }
 
-    // Render 3D Industrial Complex
+    // Comprehensive 3D Industrial Architecture Across ALL Three Facility Locations
     function render3DFactoryComplex() {
       const ds = dataSources.buildings;
       ds.entities.removeAll();
 
-      // Main Industrial Processing Plant
+      // ==========================================
+      // ZONE 1: INDUSTRIAL MANUFACTURING COMPLEX (77.2210, 28.6320)
+      // ==========================================
+      // 1.1 Main Processing & Manufacturing Hall
       ds.entities.add({
         name: "Main Industrial Processing Plant",
         position: Cesium.Cartesian3.fromDegrees(77.2208, 28.6318, 14),
@@ -431,10 +430,10 @@
         }
       });
 
-      // Biofilter & Chemical Scrubber Unit
+      // 1.2 Biofilter & Chemical Scrubber Unit
       ds.entities.add({
         name: "Biofilter & Chemical Scrubber Unit",
-        position: Cesium.Cartesian3.fromDegrees(77.2220, 28.6327, 9),
+        position: Cesium.Cartesian3.fromDegrees(77.2222, 28.6328, 9),
         box: {
           dimensions: new Cesium.Cartesian3(60.0, 40.0, 18.0),
           material: Cesium.Color.fromCssColorString('#0369a1'),
@@ -443,7 +442,7 @@
         }
       });
 
-      // 45m Prominent Industrial Stack (Red Chimney)
+      // 1.3 45m Prominent Industrial Stack (Red Chimney)
       ds.entities.add({
         name: "45m Industrial Emission Chimney",
         position: Cesium.Cartesian3.fromDegrees(77.2210, 28.6320, 22.5),
@@ -457,7 +456,7 @@
         }
       });
 
-      // Continuous Stack Tip Plume
+      // 1.4 Stack Tip Thermal Plume
       ds.entities.add({
         name: "Stack Tip Thermal Plume",
         position: Cesium.Cartesian3.fromDegrees(77.2210, 28.6320, 52),
@@ -469,50 +468,125 @@
         }
       });
 
-      // STP Clarifier Basin 1
+      // 1.5 Industrial Storage Silos (Chemical & Raw Material Tanks)
+      const siloPositions = [
+        [77.2200, 28.6328], [77.2195, 28.6328], [77.2200, 28.6322], [77.2195, 28.6322]
+      ];
+      siloPositions.forEach((pos, i) => {
+        ds.entities.add({
+          name: `Chemical Storage Silo ${i+1}`,
+          position: Cesium.Cartesian3.fromDegrees(pos[0], pos[1], 10),
+          cylinder: {
+            length: 20.0,
+            topRadius: 6.0,
+            bottomRadius: 6.0,
+            material: Cesium.Color.fromCssColorString('#64748b'),
+            outline: true,
+            outlineColor: Cesium.Color.fromCssColorString('#cbd5e1')
+          }
+        });
+      });
+
+      // 1.6 Warehouse Logistics & Loading Bay
+      ds.entities.add({
+        name: "Finished Goods Logistics Bay",
+        position: Cesium.Cartesian3.fromDegrees(77.2202, 28.6308, 7),
+        box: {
+          dimensions: new Cesium.Cartesian3(80.0, 45.0, 14.0),
+          material: Cesium.Color.fromCssColorString('#475569'),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString('#94a3b8')
+        }
+      });
+
+      // ==========================================
+      // ZONE 2: SEWAGE TREATMENT PLANT (STP) COMPLEX (77.2080, 28.6180)
+      // ==========================================
+      // 2.1 Primary Clarifier Basin 1
       ds.entities.add({
         name: "STP Primary Clarifier Basin 1",
-        position: Cesium.Cartesian3.fromDegrees(77.2078, 28.6182, 3),
+        position: Cesium.Cartesian3.fromDegrees(77.2078, 28.6184, 3),
         cylinder: {
           length: 6.0,
-          topRadius: 36.0,
-          bottomRadius: 36.0,
+          topRadius: 34.0,
+          bottomRadius: 34.0,
           material: Cesium.Color.fromCssColorString('#0e7490'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#22d3ee')
         }
       });
 
-      // STP Clarifier Basin 2
+      // 2.2 Secondary Clarifier Basin 2
       ds.entities.add({
         name: "STP Secondary Clarifier Basin 2",
-        position: Cesium.Cartesian3.fromDegrees(77.2086, 28.6174, 3),
+        position: Cesium.Cartesian3.fromDegrees(77.2088, 28.6184, 3),
         cylinder: {
           length: 6.0,
-          topRadius: 36.0,
-          bottomRadius: 36.0,
+          topRadius: 34.0,
+          bottomRadius: 34.0,
           material: Cesium.Color.fromCssColorString('#0e7490'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#22d3ee')
         }
       });
 
-      // Sludge Dewatering & Drying Beds
+      // 2.3 Activated Sludge Aeration Basins (Rectangular Biological Tank)
+      ds.entities.add({
+        name: "Activated Sludge Aeration Tank",
+        position: Cesium.Cartesian3.fromDegrees(77.2083, 28.6174, 4),
+        box: {
+          dimensions: new Cesium.Cartesian3(75.0, 40.0, 8.0),
+          material: Cesium.Color.fromCssColorString('#155e75'),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString('#38bdf8')
+        }
+      });
+
+      // 2.4 Sludge Dewatering & Drying Beds
       ds.entities.add({
         name: "Sludge Drying Beds",
         polygon: {
           hierarchy: Cesium.Cartesian3.fromDegreesArray([
-            77.2062, 28.6172,
+            77.2065, 28.6172,
             77.2075, 28.6172,
             77.2075, 28.6160,
-            77.2062, 28.6160
+            77.2065, 28.6160
           ]),
           extrudedHeight: 5,
           material: Cesium.Color.fromCssColorString('#78350f')
         }
       });
 
-      // Landfill Active Cell 3
+      // 2.5 Blower House & Pumping Station Building
+      ds.entities.add({
+        name: "STP Blower House & Control Center",
+        position: Cesium.Cartesian3.fromDegrees(77.2095, 28.6175, 6),
+        box: {
+          dimensions: new Cesium.Cartesian3(45.0, 30.0, 12.0),
+          material: Cesium.Color.fromCssColorString('#334155'),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString('#94a3b8')
+        }
+      });
+
+      // 2.6 Anaerobic Digester Dome (Biogas Tank)
+      ds.entities.add({
+        name: "Anaerobic Sludge Digester Dome",
+        position: Cesium.Cartesian3.fromDegrees(77.2070, 28.6185, 12),
+        cylinder: {
+          length: 24.0,
+          topRadius: 18.0,
+          bottomRadius: 18.0,
+          material: Cesium.Color.fromCssColorString('#0284c7'),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString('#38bdf8')
+        }
+      });
+
+      // ==========================================
+      // ZONE 3: LANDFILL & SOLID WASTE FACILITY (77.2150, 28.6250)
+      // ==========================================
+      // 3.1 Landfill Active Cell 3 (Elevated Tipping Face)
       ds.entities.add({
         name: "Landfill Active Cell 3 (Tipping Face)",
         polygon: {
@@ -522,25 +596,65 @@
             77.2170, 28.6235,
             77.2135, 28.6235
           ]),
-          extrudedHeight: 12,
+          extrudedHeight: 14,
           material: Cesium.Color.fromCssColorString('rgba(133, 77, 14, 0.75)'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#fde047')
         }
       });
 
-      // Leachate Treatment Lagoon
+      // 3.2 Leachate Holding & Aeration Lagoon
       ds.entities.add({
         name: "Leachate Holding & Aeration Lagoon",
         polygon: {
           hierarchy: Cesium.Cartesian3.fromDegreesArray([
-            77.2120, 28.6240,
-            77.2130, 28.6240,
+            77.2118, 28.6242,
+            77.2130, 28.6242,
             77.2130, 28.6230,
-            77.2120, 28.6230
+            77.2118, 28.6230
           ]),
-          extrudedHeight: 2,
-          material: Cesium.Color.fromCssColorString('rgba(13, 148, 136, 0.75)')
+          extrudedHeight: 3,
+          material: Cesium.Color.fromCssColorString('rgba(13, 148, 136, 0.75)'),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString('#2dd4bf')
+        }
+      });
+
+      // 3.3 Material Recovery Facility (MRF Shed)
+      ds.entities.add({
+        name: "Material Recovery Facility (MRF Shed)",
+        position: Cesium.Cartesian3.fromDegrees(77.2140, 28.6275, 8),
+        box: {
+          dimensions: new Cesium.Cartesian3(85.0, 50.0, 16.0),
+          material: Cesium.Color.fromCssColorString('#1e293b'),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString('#64748b')
+        }
+      });
+
+      // 3.4 Landfill Gas (LFG) Flare Skid
+      ds.entities.add({
+        name: "Landfill Gas (LFG) Flare Skid",
+        position: Cesium.Cartesian3.fromDegrees(77.2125, 28.6255, 10),
+        cylinder: {
+          length: 20.0,
+          topRadius: 1.8,
+          bottomRadius: 2.5,
+          material: Cesium.Color.fromCssColorString('#f59e0b'),
+          outline: true,
+          outlineColor: Cesium.Color.WHITE
+        }
+      });
+
+      // 3.5 Weighbridge & Vehicle Inspection Station
+      ds.entities.add({
+        name: "Weighbridge & Inbound Inspection Station",
+        position: Cesium.Cartesian3.fromDegrees(77.2155, 28.6278, 4),
+        box: {
+          dimensions: new Cesium.Cartesian3(35.0, 20.0, 8.0),
+          material: Cesium.Color.fromCssColorString('#475569'),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString('#cbd5e1')
         }
       });
     }
