@@ -297,16 +297,20 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
         <span style="font-size:9px; color:#94a3b8;">Wind Vector Mode:</span>
         <select id="selectWindMode" onchange="changeWindSimulationMode(this.value)" style="background:#0f172a; color:#38bdf8; border:1px solid #0284c7; border-radius:4px; font-size:8.5px; padding:2px 4px;">
+          <option value="TOWARD_HOSPITAL" selected>Aligned → Hospital (38° NE)</option>
           <option value="LIVE">Live Open-Meteo (~84° ENE)</option>
-          <option value="TOWARD_HOSPITAL">Aligned → Hospital (38° NE)</option>
           <option value="TOWARD_MALL">Aligned → City Mall (8° N)</option>
           <option value="TOWARD_RESIDENTIAL">Aligned → Palm Heights (314° NW)</option>
           <option value="TOWARD_SCHOOL">Aligned → Model School (239° WSW)</option>
         </select>
       </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <span style="font-size:9px; color:#94a3b8;">Sim Time Warp:</span>
+        <span style="font-size:8.5px; color:#10b981; font-weight:bold;">25x Real-Time (Direct Visible Impact)</span>
+      </div>
       <div style="display:flex; gap:4px; margin-top:5px;">
         <button id="btnToggleSim" class="btn active" style="flex:1; background:#059669; color:#fff; border-color:#10b981;" onclick="toggleParticleSimulation()">⏸ Pause Sim</button>
-        <button class="btn" style="flex:1; background:#ea580c; color:#fff; border-color:#f97316;" onclick="burstTargetedPuffToReceptors()">⚡ Intercept Receptors</button>
+        <button class="btn" style="flex:1; background:#ea580c; color:#fff; border-color:#f97316;" onclick="burstTargetedPuffToReceptors()">⚡ Intercept Hospital</button>
       </div>
       <div style="display:flex; justify-content:space-between; font-size:8.5px; color:#64748b; margin-top:5px;">
         <span>Active Puffs: <strong id="valActivePuffs" style="color:#f59e0b;">24</strong></span>
@@ -1347,16 +1351,19 @@
     }
 
     // High-frequency animation update hook
+    const SIM_TIME_SCALE = 18.0; // 18x time acceleration so 3.2km travel takes ~30-40 seconds instead of 16 minutes!
     let lastTickTime = performance.now();
     viewer.scene.preUpdate.addEventListener(() => {
       const now = performance.now();
-      const dt = Math.min((now - lastTickTime) / 1000.0, 0.1); // delta in seconds
+      const realDt = Math.min((now - lastTickTime) / 1000.0, 0.1);
       lastTickTime = now;
 
       if (!isSimRunning) return;
 
+      const simDt = realDt * SIM_TIME_SCALE; // Scaled physics delta
+
       // 1. Continuous Puff Ejection Cycle from 45m Stack, STP & Landfill
-      if (now - lastPuffEmissionTime > 1100) {
+      if (now - lastPuffEmissionTime > (1400 / (SIM_TIME_SCALE * 0.4))) {
         lastPuffEmissionTime = now;
         spawnOdourPuff(77.2210, 28.6320, 48, 62000); // 45m Chimney Stack
         spawnOdourPuff(77.2088, 28.6184, 8, 28000);  // STP Aeration basin
@@ -1366,7 +1373,7 @@
       // 2. Advect, disperse, and decay active puffs along atmospheric wind field
       for (let i = activePuffs.length - 1; i >= 0; i--) {
         const p = activePuffs[i];
-        p.ageSeconds += dt;
+        p.ageSeconds += simDt;
 
         if (p.ageSeconds >= p.maxLifeSeconds) {
           dataSources.puffs.entities.remove(p.entity);
@@ -1374,17 +1381,17 @@
           continue;
         }
 
-        // Kinetic translation
-        const dLat = (p.vy * dt) / 111320.0;
-        const dLon = (p.vx * dt) / (111320.0 * Math.cos(p.lat * Math.PI / 180.0));
+        // Kinetic translation (accelerated by time scale)
+        const dLat = (p.vy * simDt) / 111320.0;
+        const dLon = (p.vx * simDt) / (111320.0 * Math.cos(p.lat * Math.PI / 180.0));
         p.lat += dLat;
         p.lon += dLon;
-        p.alt += p.vz * dt;
+        p.alt += p.vz * simDt;
 
-        // Wave dispersion expansion: gradual radial spread as the puff travels to the hospital
-        p.radius += dt * 3.6;
+        // Wave dispersion expansion: gradual radial spread as the puff travels across the 3.2 km to the hospital
+        p.radius += simDt * 1.8;
         // Exponential dilution and photolytic chemical decay
-        p.concentrationOU *= Math.exp(-0.016 * dt);
+        p.concentrationOU *= Math.exp(-0.008 * simDt);
 
         // 3. Real-time Proximity Detection against Sensitive Receptors
         sensorReceptors.forEach(rcp => {
@@ -1395,7 +1402,7 @@
           if (dist < rcp.radiusM + p.radius) {
             // Receptor Sensor Interception Event!
             const hitConc = parseFloat((p.concentrationOU * (1 - dist / (rcp.radiusM + p.radius))).toFixed(1));
-            if (hitConc >= 0.7) {
+            if (hitConc >= 0.5) {
               triggerSensorPulse(rcp, hitConc);
             }
           }
