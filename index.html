@@ -382,10 +382,10 @@
     // Camera Navigation to Sensitive Receptors & Sources
     function flyToHospitalReceptor() {
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(77.2025, 28.6080, 420),
+        destination: Cesium.Cartesian3.fromDegrees(77.2030, 28.6070, 480),
         orientation: {
           heading: Cesium.Math.toRadians(335),
-          pitch: Cesium.Math.toRadians(-28),
+          pitch: Cesium.Math.toRadians(-32),
           roll: 0.0
         }
       });
@@ -393,10 +393,10 @@
 
     function flyToSchoolReceptor() {
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(77.2305, 28.6345, 380),
+        destination: Cesium.Cartesian3.fromDegrees(77.2285, 28.6325, 450),
         orientation: {
-          heading: Cesium.Math.toRadians(290),
-          pitch: Cesium.Math.toRadians(-26),
+          heading: Cesium.Math.toRadians(0), // look directly North straight at the school buildings
+          pitch: Cesium.Math.toRadians(-30),
           roll: 0.0
         }
       });
@@ -491,10 +491,10 @@
       // School Academic Building (L-shaped multi-story complex)
       ds.entities.add({
         name: "Greenfield Public School - Academic Block (SR-2)",
-        position: Cesium.Cartesian3.fromDegrees(77.2285, 28.6360, 9),
+        position: Cesium.Cartesian3.fromDegrees(77.2285, 28.6360, 15),
         box: {
-          dimensions: new Cesium.Cartesian3(90.0, 35.0, 18.0),
-          material: Cesium.Color.fromCssColorString('#fef08a'),
+          dimensions: new Cesium.Cartesian3(110.0, 45.0, 30.0),
+          material: Cesium.Color.fromCssColorString('#facc15'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#ca8a04')
         }
@@ -503,10 +503,10 @@
       // School Indoor Sports Gymnasium & Auditorium
       ds.entities.add({
         name: "School Sports Complex & Indoor Arena",
-        position: Cesium.Cartesian3.fromDegrees(77.2295, 28.6355, 7),
+        position: Cesium.Cartesian3.fromDegrees(77.2298, 28.6355, 12),
         box: {
-          dimensions: new Cesium.Cartesian3(50.0, 45.0, 14.0),
-          material: Cesium.Color.fromCssColorString('#fdba74'),
+          dimensions: new Cesium.Cartesian3(65.0, 50.0, 24.0),
+          material: Cesium.Color.fromCssColorString('#fb923c'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#c2410c')
         }
@@ -517,19 +517,19 @@
         name: "School Athletic Track & Sports Field",
         polygon: {
           hierarchy: Cesium.Cartesian3.fromDegreesArray([
-            77.2275, 28.6350,
-            77.2288, 28.6350,
-            77.2288, 28.6338,
-            77.2275, 28.6338
+            77.2268, 28.6358,
+            77.2282, 28.6358,
+            77.2282, 28.6342,
+            77.2268, 28.6342
           ]),
-          extrudedHeight: 1,
-          material: Cesium.Color.fromCssColorString('rgba(34, 197, 94, 0.75)')
+          extrudedHeight: 2,
+          material: Cesium.Color.fromCssColorString('rgba(34, 197, 94, 0.85)')
         }
       });
 
       const schoolConc = odourEngine.calculateConcentrationAt(28.6360, 77.2285, 1.5);
       ds.entities.add({
-        position: Cesium.Cartesian3.fromDegrees(77.2285, 28.6360, 26),
+        position: Cesium.Cartesian3.fromDegrees(77.2285, 28.6360, 42),
         label: {
           text: `🏫 Greenfield Public School (SR-2)\nImpact: ${schoolConc} OU/m³ (Safe Zone)`,
           font: 'bold 11px sans-serif',
@@ -541,7 +541,7 @@
           showBackground: true,
           backgroundColor: Cesium.Color.fromCssColorString('rgba(15,23,42,0.9)'),
           backgroundPadding: new Cesium.Cartesian2(6, 4),
-          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(100.0, 12000.0)
+          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(50.0, 15000.0)
         }
       });
 
