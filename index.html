@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Industrial Odour Dispersion & 3D Plume Visualisation System</title>
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.114/Build/Cesium/Cesium.js"></script>
+  <link href="https://cesium.com/downloads/cesiumjs/releases/1.114/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+  <style>
+    html, body, #cesiumContainer {
+      width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #020617;
+    }
+    #controlPanel {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: rgba(10, 18, 36, 0.94);
+      backdrop-filter: blur(12px);
+      padding: 18px 22px;
+      border-radius: 12px;
+      color: #f1f5f9;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.8), 0 0 1px 1px rgba(56, 189, 248, 0.3);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      z-index: 999;
+      max-width: 440px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    h2 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #38bdf8;
+      text-transform: uppercase;
+    }
+    .subtitle {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid #10b981;
+      color: #34d399;
+      margin-bottom: 12px;
+    }
+    .met-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+      background: rgba(255,255,255,0.04);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .met-cell {
+      text-align: center;
+    }
+    .met-title {
+      font-size: 10px;
+      color: #94a3b8;
+      text-transform: uppercase;
+    }
+    .met-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-top: 2px;
+    }
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin: 12px 0 6px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .layer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 6px 0;
+      padding: 6px 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .layer-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+    .badge-sources { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+    .badge-plume { background: #a855f7; box-shadow: 0 0 8px #a855f7; }
+    .badge-iso { background: #ec4899; box-shadow: 0 0 8px #ec4899; }
+    .badge-traj { background: #06b6d4; box-shadow: 0 0 8px #06b6d4; }
+    .badge-grid { background: #10b981; box-shadow: 0 0 8px #10b981; }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .btn {
+      flex: 1;
+      padding: 7px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(14, 116, 144, 0.25);
+      color: #bae6fd;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .btn:hover, .btn.active {
+      background: #0284c7;
+      color: #fff;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+    }
+    .matrix-box {
+      margin-top: 14px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+    }
+    th, td {
+      padding: 4px 6px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    th {
+      color: #7dd3fc;
+      background: rgba(255,255,255,0.05);
+      position: sticky;
+      top: 0;
+    }
+    td.hot { color: #f87171; font-weight: bold; }
+    td.mod { color: #fde047; }
+    td.safe { color: #86efac; }
+    .legend {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 10px;
+      color: #94a3b8;
+      padding: 6px;
+      background: rgba(255,255,255,0.02);
+      border-radius: 4px;
+    }
+    .legend-bar {
+      height: 8px;
+      border-radius: 4px;
+      background: linear-gradient(to right, #10b981, #fde047, #f97316, #ef4444, #a855f7);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div id="cesiumContainer"></div>
+
+  <div id="controlPanel">
+    <h2>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg>
+      Industrial Odour Dispersion 3D
+    </h2>
+    <div class="subtitle">Atmospheric Dilution, Decay & 10 km Spatial Visualisation</div>
+
+    <div class="status-badge" id="liveApiStatus">
+      <span>●</span> <span>Live Open-Meteo API Synced (Free)</span>
+    </div>
+
+    <!-- Live Meteorological Engine Strip -->
+    <div class="met-strip">
+      <div class="met-cell">
+        <div class="met-title">Wind Speed</div>
+        <div class="met-val" id="valWindSpeed">3.2 m/s</div>
+      </div>
+      <div class="met-cell">
+        <div class="met-title">Wind Dir</div>
+        <div class="met-val" id="valWindDir">38° (NE)</div>
+      </div>
+      <div class="met-cell">
+        <div class="met-title">Stability</div>
+        <div class="met-val" id="valStability">Class D</div>
+      </div>
+      <div class="met-cell">
+        <div class="met-title">Temp</div>
+        <div class="met-val" id="valTemp">19°C</div>
+      </div>
+      <div class="met-cell">
+        <div class="met-title">Humidity</div>
+        <div class="met-val" id="valHumidity">76%</div>
+      </div>
+      <div class="met-cell">
+        <div class="met-title">Peak/Mean</div>
+        <div class="met-val" id="valPMR">6.3x</div>
+      </div>
+    </div>
+
+    <!-- GIS Plume Layers -->
+    <div class="section-title">
+      <span>3D Plume & GIS Layers</span>
+    </div>
+
+    <div class="layer-item">
+      <div class="layer-label">
+        <span class="badge badge-sources"></span>
+        <span>Emission Sources (Landfill, STP, Stack)</span>
+      </div>
+      <input type="checkbox" id="toggle-sources" checked>
+    </div>
+
+    <div class="layer-item">
+      <div class="layer-label">
+        <span class="badge badge-plume"></span>
+        <span>3D Atmospheric Dispersion Plume</span>
+      </div>
+      <input type="checkbox" id="toggle-plume" checked>
+    </div>
+
+    <div class="layer-item">
+      <div class="layer-label">
+        <span class="badge badge-iso"></span>
+        <span>1 to 10 km Impact Buffer Rings</span>
+      </div>
+      <input type="checkbox" id="toggle-rings" checked>
+    </div>
+
+    <div class="layer-item">
+      <div class="layer-label">
+        <span class="badge badge-traj"></span>
+        <span>HYSPLIT Back-Trajectory (72h)</span>
+      </div>
+      <input type="checkbox" id="toggle-traj" checked>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="btn-group">
+      <button class="btn" onclick="flyToSources()">🎯 Focus Facility</button>
+      <button class="btn" onclick="refreshLiveData()">🔄 Ingest Live Met</button>
+      <button class="btn" onclick="exportGeoJson()">📥 Export GeoJSON</button>
+    </div>
+
+    <!-- 1 km to 10 km Directional Concentration Matrix Table -->
+    <div class="section-title">
+      <span>Directional Odour Matrix (OU/m³)</span>
+      <span style="font-size:10px; color:#38bdf8;">1–10 km Intervals</span>
+    </div>
+    <div class="matrix-box">
+      <table id="matrixTable">
+        <thead>
+          <tr>
+            <th>Dir</th>
+            <th>1km</th>
+            <th>2km</th>
+            <th>3km</th>
+            <th>5km</th>
+            <th>7km</th>
+            <th>10km</th>
+          </tr>
+        </thead>
+        <tbody id="matrixTableBody">
+          <tr><td colspan="7">Loading simulation matrix...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="legend">
+      <span>&lt; 0.5 OU (Baseline)</span>
+      <span>1.0 OU (Threshold)</span>
+      <span>3.0 OU (Nuisance)</span>
+      <span>&gt; 5.0 OU (Severe)</span>
+    </div>
+    <div class="legend-bar"></div>
+  </div>
+
+  <script>
+    Cesium.Ion.defaultAccessToken = '';
+
+    // Initialize 3D Globe with global high-resolution satellite imagery
+    const viewer = new Cesium.Viewer('cesiumContainer', {
+      baseLayer: Cesium.ImageryLayer.fromProviderAsync(
+        Cesium.ArcGisMapServerImageryProvider.fromUrl(
+          'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer'
+        )
+      ),
+      timeline: false,
+      animation: false,
+      geocoder: false,
+      homeButton: true,
+      sceneModePicker: true,
+      navigationHelpButton: false,
+      infoBox: true,
+      selectionIndicator: true
+    });
+
+    // Add Cartographic Labels Layer
+    Cesium.ArcGisMapServerImageryProvider.fromUrl(
+      'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer'
+    ).then(provider => {
+      viewer.imageryLayers.addImageryProvider(provider);
+    }).catch(e => console.warn(e));
+
+    viewer.scene.globe.enableLighting = false;
+    viewer.scene.globe.depthTestAgainstTerrain = false;
+
+    // Data Sources
+    const dataSources = {
+      sources: new Cesium.CustomDataSource('sources'),
+      plume: new Cesium.CustomDataSource('plume'),
+      rings: new Cesium.CustomDataSource('rings'),
+      trajectory: new Cesium.CustomDataSource('trajectory')
+    };
+
+    Object.values(dataSources).forEach(ds => viewer.dataSources.add(ds));
+
+    // Layer Visibility Handlers
+    document.getElementById('toggle-sources').addEventListener('change', e => dataSources.sources.show = e.target.checked);
+    document.getElementById('toggle-plume').addEventListener('change', e => dataSources.plume.show = e.target.checked);
+    document.getElementById('toggle-rings').addEventListener('change', e => dataSources.rings.show = e.target.checked);
+    document.getElementById('toggle-traj').addEventListener('change', e => dataSources.trajectory.show = e.target.checked);
+
+    // Initial Coordinates
+    const facilityCenter = { lat: 28.6250, lon: 77.2150 };
+
+    function flyToSources() {
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(facilityCenter.lon, facilityCenter.lat - 0.08, 12000),
+        orientation: {
+          heading: Cesium.Math.toRadians(0),
+          pitch: Cesium.Math.toRadians(-55),
+          roll: 0.0
+        }
+      });
+    }
+
+    // 1. Render Sources
+    function renderSources(sources) {
+      const ds = dataSources.sources;
+      ds.entities.removeAll();
+
+      sources.forEach(src => {
+        const isStack = src.type === 'point';
+        ds.entities.add({
+          id: src.id,
+          name: src.name,
+          position: Cesium.Cartesian3.fromDegrees(src.lon, src.lat, src.releaseHeight),
+          point: {
+            pixelSize: isStack ? 16 : 14,
+            color: isStack ? Cesium.Color.RED : Cesium.Color.ORANGE,
+            outlineColor: Cesium.Color.WHITE,
+            outlineWidth: 2
+          },
+          cylinder: isStack ? {
+            length: src.releaseHeight,
+            topRadius: 10,
+            bottomRadius: 10,
+            material: Cesium.Color.RED.withAlpha(0.65)
+          } : undefined,
+          label: {
+            text: `🏭 ${src.name}\nEmission: ${src.emissionRateOU.toLocaleString()} OU/s`,
+            font: 'bold 11px sans-serif',
+            fillColor: Cesium.Color.WHITE,
+            outlineColor: Cesium.Color.BLACK,
+            outlineWidth: 3,
+            style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+            verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+            pixelOffset: new Cesium.Cartesian2(0, -14),
+            showBackground: true,
+            backgroundColor: Cesium.Color.fromCssColorString('rgba(15,23,42,0.85)'),
+            backgroundPadding: new Cesium.Cartesian2(6, 4)
+          },
+          description: `
+            <div style="font-family:sans-serif; padding:6px; color:#fff;">
+              <h3 style="color:#f59e0b; margin:0 0 6px 0;">${src.name}</h3>
+              <p><strong>Source Type:</strong> ${src.type.toUpperCase()}</p>
+              <p><strong>Odour Emission Rate:</strong> ${src.emissionRateOU.toLocaleString()} OU/s</p>
+              <p><strong>Physical Release Height:</strong> ${src.releaseHeight} m</p>
+              <p><strong>Photolytic Half-life (t½):</strong> ${src.halfLifeHours} hours</p>
+              <p><strong>Coordinates:</strong> ${src.lat.toFixed(4)}°, ${src.lon.toFixed(4)}°</p>
+            </div>
+          `
+        });
+      });
+    }
+
+    // 2. Render 1 to 10 km Spatial Rings using explicit Cartesian circle polylines
+    function renderBufferRings(centerLat, centerLon) {
+      const ds = dataSources.rings;
+      ds.entities.removeAll();
+
+      for (let r = 1; r <= 10; r++) {
+        const radiusM = r * 1000;
+        const circlePoints = [];
+        const numSegments = 72; // smooth 360-degree circle
+
+        for (let i = 0; i <= numSegments; i++) {
+          const angle = (i * 360 / numSegments) * Math.PI / 180;
+          const dLat = (radiusM * Math.cos(angle)) / 111320;
+          const dLon = (radiusM * Math.sin(angle)) / (111320 * Math.cos(centerLat * Math.PI / 180));
+          circlePoints.push(Cesium.Cartesian3.fromDegrees(centerLon + dLon, centerLat + dLat, 25));
+        }
+
+        const isMajor = (r === 1 || r === 3 || r === 5 || r === 10);
+
+        // Add 3D circular polyline
+        ds.entities.add({
+          id: `ring-${r}km`,
+          name: `${r} km Buffer Ring`,
+          polyline: {
+            positions: circlePoints,
+            width: isMajor ? 3 : 1.5,
+            material: new Cesium.PolylineGlowMaterialProperty({
+              glowPower: 0.15,
+              color: isMajor ? Cesium.Color.fromCssColorString('#38bdf8') : Cesium.Color.fromCssColorString('rgba(56, 189, 248, 0.45)')
+            })
+          }
+        });
+
+        // Add North label for each major ring
+        if (isMajor) {
+          const labelLat = centerLat + (radiusM / 111320);
+          ds.entities.add({
+            id: `ring-label-${r}km`,
+            position: Cesium.Cartesian3.fromDegrees(centerLon, labelLat, 40),
+            label: {
+              text: `⭕ ${r} km Distance Ring`,
+              font: 'bold 11px monospace',
+              fillColor: Cesium.Color.WHITE,
+              outlineColor: Cesium.Color.BLACK,
+              outlineWidth: 3,
+              style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+              verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+              showBackground: true,
+              backgroundColor: Cesium.Color.fromCssColorString('rgba(14, 116, 144, 0.85)'),
+              backgroundPadding: new Cesium.Cartesian2(4, 2)
+            }
+          });
+        }
+      }
+    }
+
+    // 3. Render 3D Atmospheric Dispersion Plume
+    function renderPlume(plumePoints) {
+      const ds = dataSources.plume;
+      ds.entities.removeAll();
+
+      plumePoints.forEach((pt, i) => {
+        let color = Cesium.Color.fromCssColorString('rgba(16, 185, 129, 0.4)');
+        let elevation = 15;
+        let size = 18;
+
+        if (pt.concOU >= 5.0) {
+          color = Cesium.Color.fromCssColorString('rgba(239, 68, 68, 0.7)');
+          elevation = 45;
+          size = 28;
+        } else if (pt.concOU >= 3.0) {
+          color = Cesium.Color.fromCssColorString('rgba(249, 115, 22, 0.65)');
+          elevation = 35;
+          size = 24;
+        } else if (pt.concOU >= 1.5) {
+          color = Cesium.Color.fromCssColorString('rgba(234, 179, 8, 0.55)');
+          elevation = 25;
+          size = 20;
+        }
+
+        ds.entities.add({
+          id: `plume-${i}`,
+          position: Cesium.Cartesian3.fromDegrees(pt.lon, pt.lat, elevation),
+          cylinder: {
+            length: elevation * 2,
+            topRadius: 180,
+            bottomRadius: 120,
+            material: color
+          },
+          point: {
+            pixelSize: 6,
+            color: color,
+            outlineColor: Cesium.Color.WHITE,
+            outlineWidth: 1
+          },
+          description: `
+            <div style="font-family:sans-serif; padding:6px; color:#fff;">
+              <h3 style="color:#a855f7; margin:0 0 6px 0;">Odour Plume Point</h3>
+              <p><strong>Concentration:</strong> ${pt.concOU} OU/m³</p>
+              <p><strong>Distance from Facility:</strong> ${pt.distKm} km</p>
+              <p><strong>Status:</strong> ${pt.concOU >= 3.0 ? 'Exceeds Nuisance Threshold' : 'Atmospheric Dilution Zone'}</p>
+              <p><strong>Coordinates:</strong> ${pt.lat.toFixed(4)}°, ${pt.lon.toFixed(4)}°</p>
+            </div>
+          `
+        });
+      });
+    }
+
+    // 4. Render Back-Trajectory (HYSPLIT 72-hour kinematic path)
+    function renderBackTrajectory(trajectoryPoints) {
+      const ds = dataSources.trajectory;
+      ds.entities.removeAll();
+
+      const positions = trajectoryPoints.map(p => Cesium.Cartesian3.fromDegrees(p.lon, p.lat, p.altitudeMeters * 2));
+
+      // 3D Polyline Ribbon
+      ds.entities.add({
+        name: "72-Hour Kinematic Back-Trajectory Path",
+        polyline: {
+          positions: positions,
+          width: 4,
+          material: new Cesium.PolylineGlowMaterialProperty({
+            glowPower: 0.25,
+            color: Cesium.Color.CYAN
+          })
+        }
+      });
+
+      // Key Markers along trajectory (0h, 24h, 48h, 72h)
+      [0, 24, 48, 72].forEach(h => {
+        const pt = trajectoryPoints.find(p => p.stepHoursAgo === h);
+        if (pt) {
+          ds.entities.add({
+            position: Cesium.Cartesian3.fromDegrees(pt.lon, pt.lat, pt.altitudeMeters * 2 + 50),
+            point: {
+              pixelSize: 10,
+              color: Cesium.Color.YELLOW,
+              outlineColor: Cesium.Color.BLACK,
+              outlineWidth: 2
+            },
+            label: {
+              text: h === 0 ? "📍 Receptor Incident Origin" : `⏱ -${h}h Origin`,
+              font: 'bold 10px monospace',
+              fillColor: Cesium.Color.WHITE,
+              outlineColor: Cesium.Color.BLACK,
+              outlineWidth: 2,
+              style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+              pixelOffset: new Cesium.Cartesian2(0, -10),
+              showBackground: true,
+              backgroundColor: Cesium.Color.fromCssColorString('rgba(6,182,212,0.85)')
+            }
+          });
+        }
+      });
+    }
+
+    // 5. Populate 1 km - 10 km Directional Table
+    function populateMatrixTable(radialTable) {
+      const tbody = document.getElementById('matrixTableBody');
+      tbody.innerHTML = '';
+
+      radialTable.forEach(row => {
+        const tr = document.createElement('tr');
+        const c1 = row.distances['1km'] || 0;
+        const c2 = row.distances['2km'] || 0;
+        const c3 = row.distances['3km'] || 0;
+        const c5 = row.distances['5km'] || 0;
+        const c7 = row.distances['7km'] || 0;
+        const c10 = row.distances['10km'] || 0;
+
+        function getCls(v) {
+          if (v >= 3.0) return 'hot';
+          if (v >= 1.0) return 'mod';
+          return 'safe';
+        }
+
+        tr.innerHTML = `
+          <td><strong>${row.direction}</strong></td>
+          <td class="${getCls(c1)}">${c1}</td>
+          <td class="${getCls(c2)}">${c2}</td>
+          <td class="${getCls(c3)}">${c3}</td>
+          <td class="${getCls(c5)}">${c5}</td>
+          <td class="${getCls(c7)}">${c7}</td>
+          <td class="${getCls(c10)}">${c10}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Refresh simulation with live Open-Meteo Weather
+    async function refreshLiveData() {
+      try {
+        // Fetch Live Weather
+        const wRes = await fetch('/api/odour/weather');
+        const wData = await wRes.json();
+        if (wData.success && wData.liveWeather) {
+          const cur = wData.liveWeather;
+          document.getElementById('valWindSpeed').textContent = `${cur.wind_speed_10m} m/s`;
+          document.getElementById('valWindDir').textContent = `${cur.wind_direction_10m}°`;
+          document.getElementById('valTemp').textContent = `${cur.temperature_2m}°C`;
+          document.getElementById('valHumidity').textContent = `${cur.relative_humidity_2m}%`;
+        }
+
+        // Fetch Plume Grid
+        const pRes = await fetch('/api/odour/plume');
+        const pData = await pRes.json();
+        renderSources(pData.sources);
+        renderBufferRings(facilityCenter.lat, facilityCenter.lon);
+        renderPlume(pData.plumePoints);
+
+        // Fetch 72-hr Back-Trajectory
+        const tRes = await fetch('/api/odour/back-trajectory?durationHours=72');
+        const tData = await tRes.json();
+        renderBackTrajectory(tData.trajectoryPoints);
+
+        // Fetch 1 km to 10 km Radial Matrix
+        const mRes = await fetch('/api/odour/radial-matrix');
+        const mData = await mRes.json();
+        populateMatrixTable(mData.radialTable);
+
+      } catch (err) {
+        console.error("Simulation ingestion error:", err);
+      }
+    }
+
+    // Export GeoJSON package
+    async function exportGeoJson() {
+      const pRes = await fetch('/api/odour/plume');
+      const pData = await pRes.json();
+
+      const geoJson = {
+        type: "FeatureCollection",
+        features: pData.plumePoints.map(pt => ({
+          type: "Feature",
+          geometry: {
+            type: "Point",
+            coordinates: [pt.lon, pt.lat]
+          },
+          properties: {
+            concentrationOU: pt.concOU,
+            distanceKm: pt.distKm
+          }
+        }))
+      };
+
+      const blob = new Blob([JSON.stringify(geoJson, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `odour_dispersion_10km_${Date.now()}.geojson`;
+      link.click();
+    }
+
+    // Initialize on launch
+    refreshLiveData();
+    setTimeout(flyToSources, 1500);
+  </script>
+</body>
+</html>
