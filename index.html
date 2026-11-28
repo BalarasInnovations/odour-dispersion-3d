@@ -197,7 +197,7 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></svg>
       Industrial Odour Dispersion 3D
     </h2>
-    <div class="subtitle">Balaras Innovations · 3D Factory & Atmospheric Plume Visualisation</div>
+    <div class="subtitle">Balaras Innovations · Calibrated Atmospheric Dilution & GIS Visualisation</div>
 
     <div class="status-badge" id="liveApiStatus">
       <span>●</span> <span id="statusText">Open-Meteo Live API Active (Client-Side)</span>
@@ -255,7 +255,7 @@
     <div class="layer-item">
       <div class="layer-label">
         <span class="badge badge-plume"></span>
-        <span>3D Atmospheric Dispersion Plume</span>
+        <span>Atmospheric Dispersion Ground Contours</span>
       </div>
       <input type="checkbox" id="toggle-plume" checked>
     </div>
@@ -343,7 +343,7 @@
       viewer.imageryLayers.addImageryProvider(provider);
     }).catch(e => console.warn(e));
 
-    viewer.scene.globe.enableLighting = true; // Natural sunlight for 3D buildings
+    viewer.scene.globe.enableLighting = true;
     viewer.scene.globe.depthTestAgainstTerrain = false;
 
     // Instantiate client-side physics engine
@@ -371,10 +371,10 @@
 
     function flyToCloseFactory() {
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(facilityCenter.lon + 0.003, facilityCenter.lat - 0.005, 420),
+        destination: Cesium.Cartesian3.fromDegrees(facilityCenter.lon + 0.008, facilityCenter.lat - 0.009, 580),
         orientation: {
-          heading: Cesium.Math.toRadians(330),
-          pitch: Cesium.Math.toRadians(-28),
+          heading: Cesium.Math.toRadians(325),
+          pitch: Cesium.Math.toRadians(-26),
           roll: 0.0
         }
       });
@@ -396,64 +396,64 @@
       const ds = dataSources.buildings;
       ds.entities.removeAll();
 
-      // Industrial Main Processing Plant (Large 22m structure)
+      // Main Industrial Processing Plant (Large 26m structure)
       ds.entities.add({
         name: "Main Industrial Processing Plant",
-        position: Cesium.Cartesian3.fromDegrees(77.2208, 28.6318, 11),
+        position: Cesium.Cartesian3.fromDegrees(77.2208, 28.6318, 13),
         box: {
-          dimensions: new Cesium.Cartesian3(90.0, 55.0, 22.0),
-          material: Cesium.Color.fromCssColorString('#475569'),
+          dimensions: new Cesium.Cartesian3(120.0, 70.0, 26.0),
+          material: Cesium.Color.fromCssColorString('#334155'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#94a3b8')
         }
       });
 
-      // Biofilter & Odour Treatment Facility (12m enclosure)
+      // Biofilter & Chemical Scrubber Unit
       ds.entities.add({
         name: "Biofilter & Chemical Scrubber Unit",
-        position: Cesium.Cartesian3.fromDegrees(77.2215, 28.6325, 6),
+        position: Cesium.Cartesian3.fromDegrees(77.2218, 28.6327, 8),
         box: {
-          dimensions: new Cesium.Cartesian3(45.0, 30.0, 12.0),
-          material: Cesium.Color.fromCssColorString('#0284c7'),
+          dimensions: new Cesium.Cartesian3(60.0, 40.0, 16.0),
+          material: Cesium.Color.fromCssColorString('#0369a1'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#38bdf8')
         }
       });
 
-      // 35m Industrial Emission Stack (Realistic Red/White Industrial Chimney)
+      // 45m Prominent Industrial Stack (Red & White Bands)
       ds.entities.add({
-        name: "35m Industrial Stack (Continuous Emission)",
-        position: Cesium.Cartesian3.fromDegrees(77.2210, 28.6320, 17.5),
+        name: "45m Industrial Emission Chimney",
+        position: Cesium.Cartesian3.fromDegrees(77.2210, 28.6320, 22.5),
         cylinder: {
-          length: 35.0,
-          topRadius: 3.5,
-          bottomRadius: 4.8,
+          length: 45.0,
+          topRadius: 4.0,
+          bottomRadius: 6.5,
           material: Cesium.Color.fromCssColorString('#ef4444'),
           outline: true,
           outlineColor: Cesium.Color.WHITE
         }
       });
 
-      // Secondary Ventilation Stacks
+      // Continuous Stack Tip Plume (Realistic conical stream exiting top of stack)
       ds.entities.add({
-        name: "Auxiliary Flare Stack",
-        position: Cesium.Cartesian3.fromDegrees(77.2216, 28.6316, 12.5),
+        name: "Stack Tip Thermal Plume",
+        position: Cesium.Cartesian3.fromDegrees(77.2210, 28.6320, 52),
         cylinder: {
-          length: 25.0,
-          topRadius: 2.0,
-          bottomRadius: 2.8,
-          material: Cesium.Color.fromCssColorString('#f59e0b')
+          length: 16.0,
+          topRadius: 9.0,
+          bottomRadius: 4.0,
+          material: Cesium.Color.fromCssColorString('rgba(239, 68, 68, 0.45)')
         }
       });
 
-      // STP Clarifier Basin 1 (Circular Aeration Tank)
+      // STP Clarifier Basin 1
       ds.entities.add({
         name: "STP Primary Clarifier Basin 1",
         position: Cesium.Cartesian3.fromDegrees(77.2078, 28.6182, 3),
         cylinder: {
           length: 6.0,
-          topRadius: 32.0,
-          bottomRadius: 32.0,
+          topRadius: 36.0,
+          bottomRadius: 36.0,
           material: Cesium.Color.fromCssColorString('#0e7490'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#22d3ee')
@@ -463,33 +463,33 @@
       // STP Clarifier Basin 2
       ds.entities.add({
         name: "STP Secondary Clarifier Basin 2",
-        position: Cesium.Cartesian3.fromDegrees(77.2084, 28.6177, 3),
+        position: Cesium.Cartesian3.fromDegrees(77.2086, 28.6174, 3),
         cylinder: {
           length: 6.0,
-          topRadius: 32.0,
-          bottomRadius: 32.0,
+          topRadius: 36.0,
+          bottomRadius: 36.0,
           material: Cesium.Color.fromCssColorString('#0e7490'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#22d3ee')
         }
       });
 
-      // Sludge Dewatering & Drying Beds (Flat Polygon Area)
+      // Sludge Dewatering & Drying Beds
       ds.entities.add({
         name: "Sludge Drying Beds",
         polygon: {
           hierarchy: Cesium.Cartesian3.fromDegreesArray([
-            77.2065, 28.6170,
-            77.2075, 28.6170,
-            77.2075, 28.6162,
-            77.2065, 28.6162
+            77.2062, 28.6172,
+            77.2075, 28.6172,
+            77.2075, 28.6160,
+            77.2062, 28.6160
           ]),
-          extrudedHeight: 4,
+          extrudedHeight: 5,
           material: Cesium.Color.fromCssColorString('#78350f')
         }
       });
 
-      // Landfill Active Tipping Cells & Embankment
+      // Landfill Active Cell 3 (Tipping Face)
       ds.entities.add({
         name: "Landfill Active Cell 3 (Tipping Face)",
         polygon: {
@@ -499,14 +499,14 @@
             77.2170, 28.6235,
             77.2135, 28.6235
           ]),
-          extrudedHeight: 14,
-          material: Cesium.Color.fromCssColorString('#854d0e'),
+          extrudedHeight: 12,
+          material: Cesium.Color.fromCssColorString('rgba(133, 77, 14, 0.75)'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#fde047')
         }
       });
 
-      // Leachate Treatment Pond
+      // Leachate Treatment Lagoon
       ds.entities.add({
         name: "Leachate Holding & Aeration Lagoon",
         polygon: {
@@ -532,9 +532,9 @@
         ds.entities.add({
           id: src.id,
           name: src.name,
-          position: Cesium.Cartesian3.fromDegrees(src.lon, src.lat, src.releaseHeight + 8),
+          position: Cesium.Cartesian3.fromDegrees(src.lon, src.lat, src.releaseHeight + 12),
           point: {
-            pixelSize: isStack ? 16 : 14,
+            pixelSize: isStack ? 14 : 12,
             color: isStack ? Cesium.Color.RED : Cesium.Color.ORANGE,
             outlineColor: Cesium.Color.WHITE,
             outlineWidth: 2
@@ -547,10 +547,11 @@
             outlineWidth: 3,
             style: Cesium.LabelStyle.FILL_AND_OUTLINE,
             verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
-            pixelOffset: new Cesium.Cartesian2(0, -14),
+            pixelOffset: new Cesium.Cartesian2(0, -12),
             showBackground: true,
             backgroundColor: Cesium.Color.fromCssColorString('rgba(15,23,42,0.85)'),
-            backgroundPadding: new Cesium.Cartesian2(6, 4)
+            backgroundPadding: new Cesium.Cartesian2(5, 3),
+            distanceDisplayCondition: new Cesium.DistanceDisplayCondition(200.0, 15000.0)
           },
           description: `
             <div style="font-family:sans-serif; padding:6px; color:#fff;">
@@ -580,7 +581,7 @@
           const angle = (i * 360 / numSegments) * Math.PI / 180;
           const dLat = (radiusM * Math.cos(angle)) / 111320;
           const dLon = (radiusM * Math.sin(angle)) / (111320 * Math.cos(centerLat * Math.PI / 180));
-          circlePoints.push(Cesium.Cartesian3.fromDegrees(centerLon + dLon, centerLat + dLat, 25));
+          circlePoints.push(Cesium.Cartesian3.fromDegrees(centerLon + dLon, centerLat + dLat, 15));
         }
 
         const isMajor = (r === 1 || r === 3 || r === 5 || r === 10);
@@ -590,10 +591,10 @@
           name: `${r} km Buffer Ring`,
           polyline: {
             positions: circlePoints,
-            width: isMajor ? 3 : 1.5,
+            width: isMajor ? 2.5 : 1.2,
             material: new Cesium.PolylineGlowMaterialProperty({
               glowPower: 0.15,
-              color: isMajor ? Cesium.Color.fromCssColorString('#38bdf8') : Cesium.Color.fromCssColorString('rgba(56, 189, 248, 0.45)')
+              color: isMajor ? Cesium.Color.fromCssColorString('#38bdf8') : Cesium.Color.fromCssColorString('rgba(56, 189, 248, 0.4)')
             })
           }
         });
@@ -602,7 +603,7 @@
           const labelLat = centerLat + (radiusM / 111320);
           ds.entities.add({
             id: `ring-label-${r}km`,
-            position: Cesium.Cartesian3.fromDegrees(centerLon, labelLat, 40),
+            position: Cesium.Cartesian3.fromDegrees(centerLon, labelLat, 25),
             label: {
               text: `⭕ ${r} km Distance Ring`,
               font: 'bold 11px monospace',
@@ -613,14 +614,15 @@
               verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
               showBackground: true,
               backgroundColor: Cesium.Color.fromCssColorString('rgba(14, 116, 144, 0.85)'),
-              backgroundPadding: new Cesium.Cartesian2(4, 2)
+              backgroundPadding: new Cesium.Cartesian2(4, 2),
+              distanceDisplayCondition: new Cesium.DistanceDisplayCondition(500.0, 30000.0)
             }
           });
         }
       }
     }
 
-    // 3. Render 3D Atmospheric Dispersion Plume
+    // 3. Render Physically-Proportioned Atmospheric Dispersion Contours (AERMOD/CALPUFF Ground Footprint)
     let cachedPlumePoints = [];
     function computeAndRenderPlume(centerLat, centerLon) {
       const ds = dataSources.plume;
@@ -642,40 +644,41 @@
           if (conc >= 0.5) {
             cachedPlumePoints.push({ lat: ptLat, lon: ptLon, concOU: conc, distKm: parseFloat(dist.toFixed(2)) });
 
-            let color = Cesium.Color.fromCssColorString('rgba(16, 185, 129, 0.4)');
-            let elevation = 15;
+            let color = Cesium.Color.fromCssColorString('rgba(16, 185, 129, 0.35)');
+            let radiusM = 220;
 
             if (conc >= 5.0) {
-              color = Cesium.Color.fromCssColorString('rgba(239, 68, 68, 0.7)');
-              elevation = 45;
+              color = Cesium.Color.fromCssColorString('rgba(239, 68, 68, 0.45)');
+              radiusM = 280;
             } else if (conc >= 3.0) {
-              color = Cesium.Color.fromCssColorString('rgba(249, 115, 22, 0.65)');
-              elevation = 35;
+              color = Cesium.Color.fromCssColorString('rgba(249, 115, 22, 0.40)');
+              radiusM = 260;
             } else if (conc >= 1.5) {
-              color = Cesium.Color.fromCssColorString('rgba(234, 179, 8, 0.55)');
-              elevation = 25;
+              color = Cesium.Color.fromCssColorString('rgba(234, 179, 8, 0.35)');
+              radiusM = 240;
             }
 
+            // Ground-level isopleth disk (Semi-transparent atmospheric footprint)
             ds.entities.add({
-              position: Cesium.Cartesian3.fromDegrees(ptLon, ptLat, elevation),
-              cylinder: {
-                length: elevation * 2,
-                topRadius: 180,
-                bottomRadius: 120,
-                material: color
+              position: Cesium.Cartesian3.fromDegrees(ptLon, ptLat, 3),
+              ellipse: {
+                semiMinorAxis: radiusM,
+                semiMajorAxis: radiusM,
+                material: color,
+                outline: true,
+                outlineColor: color.withAlpha(0.8),
+                outlineWidth: 1
               },
               point: {
-                pixelSize: 6,
-                color: color,
-                outlineColor: Cesium.Color.WHITE,
-                outlineWidth: 1
+                pixelSize: 4,
+                color: Cesium.Color.WHITE.withAlpha(0.8)
               },
               description: `
                 <div style="font-family:sans-serif; padding:6px; color:#fff;">
-                  <h3 style="color:#a855f7; margin:0 0 6px 0;">Odour Plume Point</h3>
-                  <p><strong>Concentration:</strong> ${conc} OU/m³</p>
+                  <h3 style="color:#a855f7; margin:0 0 6px 0;">Ground-Level Odour Receptor</h3>
+                  <p><strong>Predicted Odour:</strong> ${conc} OU/m³</p>
                   <p><strong>Distance from Facility:</strong> ${dist.toFixed(2)} km</p>
-                  <p><strong>Status:</strong> ${conc >= 3.0 ? 'Exceeds Nuisance Threshold' : 'Atmospheric Dilution Zone'}</p>
+                  <p><strong>Classification:</strong> ${conc >= 3.0 ? 'Exceeds 3.0 OU Nuisance Threshold' : (conc >= 1.0 ? 'Perceptible Odour Level' : 'Sub-Threshold')}</p>
                   <p><strong>Coordinates:</strong> ${ptLat.toFixed(4)}°, ${ptLon.toFixed(4)}°</p>
                 </div>
               `
@@ -697,7 +700,7 @@
         name: "72-Hour Kinematic Back-Trajectory Path",
         polyline: {
           positions: positions,
-          width: 4,
+          width: 3.5,
           material: new Cesium.PolylineGlowMaterialProperty({
             glowPower: 0.25,
             color: Cesium.Color.CYAN
@@ -709,15 +712,15 @@
         const pt = trajectoryPoints.find(p => p.stepHoursAgo === h);
         if (pt) {
           ds.entities.add({
-            position: Cesium.Cartesian3.fromDegrees(pt.lon, pt.lat, pt.altitudeMeters * 2 + 50),
+            position: Cesium.Cartesian3.fromDegrees(pt.lon, pt.lat, pt.altitudeMeters * 2 + 40),
             point: {
-              pixelSize: 10,
+              pixelSize: 8,
               color: Cesium.Color.YELLOW,
               outlineColor: Cesium.Color.BLACK,
               outlineWidth: 2
             },
             label: {
-              text: h === 0 ? "📍 Receptor Incident Origin" : `⏱ -${h}h Origin`,
+              text: h === 0 ? "📍 Receptor Origin" : `⏱ -${h}h`,
               font: 'bold 10px monospace',
               fillColor: Cesium.Color.WHITE,
               outlineColor: Cesium.Color.BLACK,
@@ -725,7 +728,8 @@
               style: Cesium.LabelStyle.FILL_AND_OUTLINE,
               pixelOffset: new Cesium.Cartesian2(0, -10),
               showBackground: true,
-              backgroundColor: Cesium.Color.fromCssColorString('rgba(6,182,212,0.85)')
+              backgroundColor: Cesium.Color.fromCssColorString('rgba(6,182,212,0.85)'),
+              distanceDisplayCondition: new Cesium.DistanceDisplayCondition(500.0, 50000.0)
             }
           });
         }
@@ -766,7 +770,6 @@
       });
     }
 
-    // Live Open-Meteo Weather Fetch Directly from Client Browser
     async function refreshLiveData() {
       try {
         const apiUrl = `https://api.open-meteo.com/v1/forecast?latitude=${facilityCenter.lat}&longitude=${facilityCenter.lon}&current=temperature_2m,relative_humidity_2m,surface_pressure,wind_speed_10m,wind_direction_10m,cloud_cover&timezone=auto`;
