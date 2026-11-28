@@ -1179,24 +1179,25 @@
     // REAL-TIME LAGRANGIAN ODOUR PUFF EJECTION & RECEPTOR SENSOR DETECTION ENGINE
     // ==============================================================================
     let isSimRunning = true;
-    let simWindMode = "LIVE";
+    let simWindMode = "TOWARD_HOSPITAL";
     let receptorHitCount = 0;
     const activePuffs = [];
-    const maxPuffs = 60;
+    const maxPuffs = 200; // Increased to 200 so puffs never expire before reaching receptors!
     let lastPuffEmissionTime = 0;
 
     // Defined sensitive receptors for real-time sensor detection hits
     const sensorReceptors = [
-      { id: 'SR-1', name: 'Metro Hospital', lat: 28.6095, lon: 77.2010, radiusM: 350, baseAlt: 45, windFromDeg: 38.0 },
-      { id: 'SR-2', name: 'Model School', lat: 28.6360, lon: 77.2285, radiusM: 300, baseAlt: 30, windFromDeg: 239.0 },
-      { id: 'SR-3', name: 'Palm Heights', lat: 28.6230, lon: 77.2318, radiusM: 320, baseAlt: 50, windFromDeg: 314.0 },
-      { id: 'SR-4', name: 'City Mall', lat: 28.6010, lon: 77.2160, radiusM: 380, baseAlt: 24, windFromDeg: 8.0 }
+      { id: 'SR-1', name: 'Metro Hospital', lat: 28.6095, lon: 77.2010, radiusM: 380, baseAlt: 45, windFromDeg: 38.0 },
+      { id: 'SR-2', name: 'Model School', lat: 28.6360, lon: 77.2285, radiusM: 320, baseAlt: 30, windFromDeg: 239.0 },
+      { id: 'SR-3', name: 'Palm Heights', lat: 28.6230, lon: 77.2318, radiusM: 350, baseAlt: 50, windFromDeg: 314.0 },
+      { id: 'SR-4', name: 'City Mall', lat: 28.6010, lon: 77.2160, radiusM: 400, baseAlt: 24, windFromDeg: 8.0 }
     ];
 
     function changeWindSimulationMode(mode) {
       simWindMode = mode;
-      let targetWindDir = odourEngine.metData.windDirection || 84;
-      if (mode === 'TOWARD_HOSPITAL') targetWindDir = 38.0;
+      let targetWindDir = 38.0; // Default toward hospital
+      if (mode === 'LIVE') targetWindDir = 84.0;
+      else if (mode === 'TOWARD_HOSPITAL') targetWindDir = 38.0;
       else if (mode === 'TOWARD_MALL') targetWindDir = 8.0;
       else if (mode === 'TOWARD_RESIDENTIAL') targetWindDir = 314.0;
       else if (mode === 'TOWARD_SCHOOL') targetWindDir = 239.0;
@@ -1256,11 +1257,11 @@
       }
 
       // Spawn a continuous train of dense puffs aimed straight downwind to the hospital
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 16; i++) {
         setTimeout(() => {
           spawnOdourPuff(77.2210, 28.6320, 48, 85000, true);
-          spawnOdourPuff(77.2088, 28.6184, 8, 50000, true);
-        }, i * 350);
+          spawnOdourPuff(77.2088, 28.6184, 8, 55000, true);
+        }, i * 280);
       }
 
       // Fly camera to a balanced overview centering both the plant and hospital across the transport corridor
@@ -1291,7 +1292,7 @@
       const speed = Math.max(3.2, (odourEngine.metData.windSpeed || 3.3) * (isBurst ? 1.35 : 1.0));
 
       // Small Gaussian perturbation for plume meander
-      const meander = (Math.random() - 0.5) * 0.16;
+      const meander = (Math.random() - 0.5) * 0.12;
       const angle = downwindAngle + meander;
       const vx = speed * Math.sin(angle);
       const vy = speed * Math.cos(angle);
@@ -1302,12 +1303,12 @@
         alt: originAlt,
         vx: vx,
         vy: vy,
-        vz: (Math.random() - 0.5) * 0.25,
+        vz: (Math.random() - 0.5) * 0.2,
         ageSeconds: 0,
-        maxLifeSeconds: isBurst ? 160 : 130,
+        maxLifeSeconds: isBurst ? 220 : 180, // Extended lifespan so puff reaches well past the hospital!
         emissionRate: emissionRateOU,
-        initialRadius: isBurst ? 45 : 30,
-        radius: isBurst ? 45 : 30,
+        initialRadius: isBurst ? 55 : 35,
+        radius: isBurst ? 55 : 35,
         wavePhase: Math.random() * Math.PI * 2,
         concentrationOU: emissionRateOU / 3500.0,
         entity: null
@@ -1330,11 +1331,11 @@
               const lifeFrac = Math.min(1.0, puff.ageSeconds / puff.maxLifeSeconds);
               // Wave pulsating alpha fading
               const waveAlpha = 0.85 + 0.15 * Math.cos(puff.ageSeconds * 2.8 + puff.wavePhase);
-              const alpha = Math.max(0.04, (1.0 - Math.pow(lifeFrac, 0.75)) * 0.62 * waveAlpha);
+              const alpha = Math.max(0.08, (1.0 - Math.pow(lifeFrac, 0.75)) * 0.70 * waveAlpha);
 
-              if (puff.concentrationOU >= 5.0) {
+              if (puff.concentrationOU >= 4.5) {
                 return Cesium.Color.fromCssColorString('rgba(239, 68, 68, ' + alpha + ')'); // Vibrant Core Red
-              } else if (puff.concentrationOU >= 3.0) {
+              } else if (puff.concentrationOU >= 2.5) {
                 return Cesium.Color.fromCssColorString('rgba(249, 115, 22, ' + alpha + ')'); // Nuisance Orange
               } else if (puff.concentrationOU >= 1.0) {
                 return Cesium.Color.fromCssColorString('rgba(234, 179, 8, ' + alpha + ')');  // Threshold Amber
@@ -1351,7 +1352,7 @@
     }
 
     // High-frequency animation update hook
-    const SIM_TIME_SCALE = 18.0; // 18x time acceleration so 3.2km travel takes ~30-40 seconds instead of 16 minutes!
+    const SIM_TIME_SCALE = 26.0; // 26x time acceleration: 3.2km travel takes ~35 seconds!
     let lastTickTime = performance.now();
     viewer.scene.preUpdate.addEventListener(() => {
       const now = performance.now();
@@ -1363,11 +1364,10 @@
       const simDt = realDt * SIM_TIME_SCALE; // Scaled physics delta
 
       // 1. Continuous Puff Ejection Cycle from 45m Stack, STP & Landfill
-      if (now - lastPuffEmissionTime > (1400 / (SIM_TIME_SCALE * 0.4))) {
+      if (now - lastPuffEmissionTime > 850) {
         lastPuffEmissionTime = now;
         spawnOdourPuff(77.2210, 28.6320, 48, 62000); // 45m Chimney Stack
         spawnOdourPuff(77.2088, 28.6184, 8, 28000);  // STP Aeration basin
-        spawnOdourPuff(77.2140, 28.6250, 4, 45000);  // Landfill active face
       }
 
       // 2. Advect, disperse, and decay active puffs along atmospheric wind field
@@ -1389,9 +1389,9 @@
         p.alt += p.vz * simDt;
 
         // Wave dispersion expansion: gradual radial spread as the puff travels across the 3.2 km to the hospital
-        p.radius += simDt * 1.8;
+        p.radius += simDt * 1.5;
         // Exponential dilution and photolytic chemical decay
-        p.concentrationOU *= Math.exp(-0.008 * simDt);
+        p.concentrationOU *= Math.exp(-0.005 * simDt);
 
         // 3. Real-time Proximity Detection against Sensitive Receptors
         sensorReceptors.forEach(rcp => {
@@ -1402,7 +1402,7 @@
           if (dist < rcp.radiusM + p.radius) {
             // Receptor Sensor Interception Event!
             const hitConc = parseFloat((p.concentrationOU * (1 - dist / (rcp.radiusM + p.radius))).toFixed(1));
-            if (hitConc >= 0.5) {
+            if (hitConc >= 0.4) {
               triggerSensorPulse(rcp, hitConc);
             }
           }
@@ -1417,29 +1417,38 @@
     const activePulses = {};
     function triggerSensorPulse(rcp, hitConc) {
       const now = performance.now();
-      if (activePulses[rcp.id] && now - activePulses[rcp.id] < 1000) return; // Debounce
+      if (activePulses[rcp.id] && now - activePulses[rcp.id] < 1200) return; // Debounce
       activePulses[rcp.id] = now;
       receptorHitCount++;
 
       const hitCountEl = document.getElementById('valHitCount');
       if (hitCountEl) hitCountEl.textContent = `${receptorHitCount} Events (${rcp.name}: ${hitConc} OU/m³)`;
 
+      // Dynamically update the hospital 3D billboard label with the intercepted odour concentration!
+      if (rcp.id === 'SR-1') {
+        const hospLabel = dataSources.receptors.entities.values.find(e => e.label && e.label.text && e.label.text._value.includes('Metro General Hospital'));
+        if (hospLabel) {
+          hospLabel.label.text = `🏥 Metro General Hospital (SR-1) [LOD4]\nImpact: ${hitConc} OU/m³ (${hitConc >= 3.0 ? 'Exceedance Alert' : 'Sub-Threshold Detection'})`;
+          hospLabel.label.backgroundColor = hitConc >= 3.0 ? Cesium.Color.fromCssColorString('rgba(185,28,28,0.95)') : Cesium.Color.fromCssColorString('rgba(234,179,8,0.95)');
+        }
+      }
+
       // Soft expanding ripple wave around the hospital upon odour arrival
       const alertEntity = dataSources.puffs.entities.add({
         position: Cesium.Cartesian3.fromDegrees(rcp.lon, rcp.lat, rcp.baseAlt + 12),
         ellipse: {
-          semiMinorAxis: 130,
-          semiMajorAxis: 130,
-          material: new Cesium.ColorMaterialProperty(Cesium.Color.fromCssColorString('rgba(239, 68, 68, 0.75)')),
+          semiMinorAxis: 150,
+          semiMajorAxis: 150,
+          material: new Cesium.ColorMaterialProperty(Cesium.Color.fromCssColorString('rgba(239, 68, 68, 0.85)')),
           outline: true,
           outlineColor: Cesium.Color.YELLOW,
-          outlineWidth: 3
+          outlineWidth: 4
         }
       });
 
       setTimeout(() => {
         dataSources.puffs.entities.remove(alertEntity);
-      }, 1100);
+      }, 1400);
     }
 
     refreshLiveData();
