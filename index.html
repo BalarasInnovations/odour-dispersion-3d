@@ -510,22 +510,6 @@
           backgroundPadding: new Cesium.Cartesian2(8, 5)
         }
       });
-          outlineWidth: 2
-        },
-        label: {
-          text: `🏥 Metro General Hospital (SR-1)\nImpact: ${hospConc} OU/m³ (${hospConc >= 3.0 ? 'Exceedance Alert' : 'Compliant'})`,
-          font: 'bold 12px sans-serif',
-          fillColor: Cesium.Color.WHITE,
-          outlineColor: Cesium.Color.BLACK,
-          outlineWidth: 3,
-          style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-          verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
-          pixelOffset: new Cesium.Cartesian2(0, -12),
-          showBackground: true,
-          backgroundColor: hospConc >= 3.0 ? Cesium.Color.fromCssColorString('rgba(185,28,28,0.92)') : Cesium.Color.fromCssColorString('rgba(14,116,144,0.92)'),
-          backgroundPadding: new Cesium.Cartesian2(8, 5)
-        }
-      });
 
       // RECEPTOR 2: International Model School & Sports Campus (~1.8 km NE)
       // School Academic Building (L-shaped multi-story complex)
