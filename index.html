@@ -289,9 +289,11 @@
     </div>
 
     <!-- Camera Navigation Buttons -->
-    <div class="btn-group">
+    <div class="btn-group" style="grid-template-columns: repeat(2, 1fr);">
       <button class="btn" onclick="flyToHospitalReceptor()">🏥 City Hospital (SR-1)</button>
       <button class="btn" onclick="flyToSchoolReceptor()">🏫 Model School (SR-2)</button>
+      <button class="btn" onclick="flyToResidentialReceptor()">🏢 Palm Heights (SR-3)</button>
+      <button class="btn" onclick="flyToMallReceptor()">🛍️ City Mall (SR-4)</button>
       <button class="btn" onclick="flyToChimneyStack()">🏭 45m Stack & Factory</button>
       <button class="btn" onclick="flyToOverview()">🌍 10 km Regional View</button>
     </div>
@@ -382,10 +384,10 @@
     // Camera Navigation to Sensitive Receptors & Sources
     function flyToHospitalReceptor() {
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(77.2030, 28.6070, 480),
+        destination: Cesium.Cartesian3.fromDegrees(77.2021, 28.6068, 220),
         orientation: {
-          heading: Cesium.Math.toRadians(335),
-          pitch: Cesium.Math.toRadians(-32),
+          heading: Cesium.Math.toRadians(340), // Direct LOS straight to hospital inpatient tower
+          pitch: Cesium.Math.toRadians(-34),
           roll: 0.0
         }
       });
@@ -393,10 +395,32 @@
 
     function flyToSchoolReceptor() {
       viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(77.2285, 28.6325, 450),
+        destination: Cesium.Cartesian3.fromDegrees(77.2285, 28.6331, 220),
         orientation: {
-          heading: Cesium.Math.toRadians(0), // look directly North straight at the school buildings
-          pitch: Cesium.Math.toRadians(-30),
+          heading: Cesium.Math.toRadians(0), // look directly North straight at school buildings
+          pitch: Cesium.Math.toRadians(-34),
+          roll: 0.0
+        }
+      });
+    }
+
+    function flyToResidentialReceptor() {
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(77.2353, 28.6225, 240),
+        orientation: {
+          heading: Cesium.Math.toRadians(280),
+          pitch: Cesium.Math.toRadians(-34),
+          roll: 0.0
+        }
+      });
+    }
+
+    function flyToMallReceptor() {
+      viewer.camera.flyTo({
+        destination: Cesium.Cartesian3.fromDegrees(77.2160, 28.5979, 230),
+        orientation: {
+          heading: Cesium.Math.toRadians(0),
+          pitch: Cesium.Math.toRadians(-33),
           roll: 0.0
         }
       });
@@ -430,12 +454,12 @@
       ds.entities.removeAll();
 
       // RECEPTOR 1: Multi-Wing General Hospital & Medical Trauma Center (Downwind Sensitive Zone ~2.2 km SW)
-      // Main Inpatient Tower (35m tall, clean hospital white)
+      // Main Inpatient Tower (45m tall, clean hospital white & cyan accents)
       ds.entities.add({
-        name: "Metro General Hospital - Inpatient Tower (SR-1)",
-        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 17.5),
+        name: "Metro General Hospital - Main Inpatient Tower (SR-1)",
+        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 22.5),
         box: {
-          dimensions: new Cesium.Cartesian3(80.0, 50.0, 35.0),
+          dimensions: new Cesium.Cartesian3(120.0, 75.0, 45.0),
           material: Cesium.Color.fromCssColorString('#f8fafc'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#0284c7')
@@ -444,46 +468,69 @@
 
       // Hospital Emergency Wing & Trauma Center
       ds.entities.add({
-        name: "Hospital Emergency & Diagnostic Wing",
-        position: Cesium.Cartesian3.fromDegrees(77.2018, 28.6090, 8),
+        name: "Hospital Emergency Wing & Trauma Center",
+        position: Cesium.Cartesian3.fromDegrees(77.2020, 28.6088, 12.5),
         box: {
-          dimensions: new Cesium.Cartesian3(55.0, 40.0, 16.0),
+          dimensions: new Cesium.Cartesian3(75.0, 50.0, 25.0),
           material: Cesium.Color.fromCssColorString('#e2e8f0'),
           outline: true,
           outlineColor: Cesium.Color.fromCssColorString('#ef4444')
         }
       });
 
-      // Hospital Helipad Elevated Platform
+      // Hospital Helipad Elevated Platform on Roof
       ds.entities.add({
         name: "Emergency Medical Helipad",
-        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 36),
+        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 46.0),
         cylinder: {
           length: 2.0,
-          topRadius: 14.0,
-          bottomRadius: 14.0,
+          topRadius: 18.0,
+          bottomRadius: 18.0,
           material: Cesium.Color.fromCssColorString('#dc2626'),
           outline: true,
           outlineColor: Cesium.Color.WHITE
         }
       });
 
+      // Prominent Hospital Medical Cross Ground Pad
+      ds.entities.add({
+        name: "Hospital Campus Ambulance Bay & Courtyard",
+        polygon: {
+          hierarchy: Cesium.Cartesian3.fromDegreesArray([
+            77.1998, 28.6105,
+            77.2028, 28.6105,
+            77.2028, 28.6082,
+            77.1998, 28.6082
+          ]),
+          extrudedHeight: 2,
+          material: Cesium.Color.fromCssColorString('rgba(14, 165, 233, 0.35)'),
+          outline: true,
+          outlineColor: Cesium.Color.fromCssColorString('#0284c7')
+        }
+      });
+
       // Hospital Receptor Label with Real-time Odour Level
       const hospConc = odourEngine.calculateConcentrationAt(28.6095, 77.2010, 1.5);
       ds.entities.add({
-        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 45),
+        position: Cesium.Cartesian3.fromDegrees(77.2010, 28.6095, 58),
+        point: {
+          pixelSize: 12,
+          color: Cesium.Color.fromCssColorString('#ef4444'),
+          outlineColor: Cesium.Color.WHITE,
+          outlineWidth: 2
+        },
         label: {
           text: `🏥 Metro General Hospital (SR-1)\nImpact: ${hospConc} OU/m³ (${hospConc >= 3.0 ? 'Exceedance Alert' : 'Compliant'})`,
-          font: 'bold 11px sans-serif',
+          font: 'bold 12px sans-serif',
           fillColor: Cesium.Color.WHITE,
           outlineColor: Cesium.Color.BLACK,
           outlineWidth: 3,
           style: Cesium.LabelStyle.FILL_AND_OUTLINE,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+          pixelOffset: new Cesium.Cartesian2(0, -12),
           showBackground: true,
-          backgroundColor: hospConc >= 3.0 ? Cesium.Color.fromCssColorString('rgba(185,28,28,0.9)') : Cesium.Color.fromCssColorString('rgba(14,116,144,0.9)'),
-          backgroundPadding: new Cesium.Cartesian2(6, 4),
-          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(100.0, 12000.0)
+          backgroundColor: hospConc >= 3.0 ? Cesium.Color.fromCssColorString('rgba(185,28,28,0.92)') : Cesium.Color.fromCssColorString('rgba(14,116,144,0.92)'),
+          backgroundPadding: new Cesium.Cartesian2(8, 5)
         }
       });
 
