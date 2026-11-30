@@ -15,31 +15,56 @@
     #controlPanel {
       position: absolute;
       top: 15px;
-      left: 15px;
-      background: rgba(10, 18, 36, 0.94);
-      backdrop-filter: blur(12px);
-      padding: 14px 16px;
-      border-radius: 12px;
+      left: 0;
+      background: rgba(10, 18, 36, 0.95);
+      backdrop-filter: blur(14px);
+      padding: 14px 18px 14px 22px;
+      border-radius: 0 16px 16px 0;
       color: #f1f5f9;
-      box-shadow: 0 12px 40px rgba(0,0,0,0.8), 0 0 1px 1px rgba(56, 189, 248, 0.3);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 14px 45px rgba(0,0,0,0.85), 0 0 1px 1px rgba(56, 189, 248, 0.35);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-left: none;
       z-index: 999;
-      max-width: 330px;
-      width: calc(100vw - 30px);
+      width: 380px;
+      max-width: calc(100vw - 20px);
       box-sizing: border-box;
-      max-height: 92vh;
+      max-height: 94vh;
       overflow-y: auto;
-      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-      transform: translateX(0);
+      overflow-x: hidden;
+      /* By default: collapse to a thin interactive edge peek tab (~40px visible) */
+      transform: translateX(-342px);
       opacity: 0.92;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease, box-shadow 0.3s ease;
+      cursor: pointer;
     }
-    /* Expand on Mouse Hover: Widens panel, increases opacity & depth */
+    /* Vertical visual indicator on the peek tab */
+    #controlPanel::after {
+      content: 'CONTROL PANEL  ◀▶';
+      position: absolute;
+      top: 50%;
+      right: 6px;
+      transform: translateY(-50%) rotate(90deg);
+      transform-origin: center right;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #38bdf8;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0.85;
+      transition: opacity 0.25s ease;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+    }
+    /* When mouse hovers over the pane: smoothly slide out in full for user interaction */
     #controlPanel:hover {
-      max-width: 440px;
-      background: rgba(8, 15, 30, 0.98);
-      border-color: rgba(56, 189, 248, 0.7);
-      box-shadow: 0 16px 50px rgba(0,0,0,0.9), 0 0 20px rgba(56, 189, 248, 0.4);
+      transform: translateX(0);
       opacity: 1;
+      cursor: default;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.95), 0 0 25px rgba(56, 189, 248, 0.5);
+      border-color: rgba(56, 189, 248, 0.75);
+    }
+    #controlPanel:hover::after {
+      opacity: 0;
     }
     h2 {
       margin: 0 0 3px 0;
