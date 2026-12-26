@@ -763,6 +763,77 @@ export function computePredictiveForecast(scenario, baseEpoch, targetEpoch, dod,
   const costAedLow = Math.round(costUsdLow * 3.67);
   const costAedHigh = Math.round(costUsdHigh * 3.67);
 
+  // Unmitigated Disaster Loss Model:
+  // Emergency reactive clearing surcharge (2.4x) + corridor closure / downtime / structural remediation
+  const reactiveClearUsd = Math.round(vol12M * 34);
+  const downtimeDaysYr = primaryAsset.severity === 'CRITICAL' ? 14 : primaryAsset.severity === 'WARNING' ? 6 : 2;
+  const downtimeUsdPerDay =
+    scenario.id === 'dubai-albadayer'
+      ? 145000 // Major E44 arterial + 132 kV HV corridor disruption
+      : scenario.id === 'dubai-lehab'
+      ? 110000 // Desert trunkline + access road disruption
+      : 165000; // Coastal Highway 12 washout + emergency detours & seawall failure
+  const unmitigatedLossUsd = reactiveClearUsd + downtimeDaysYr * downtimeUsdPerDay;
+  const unmitigatedLossAed = Math.round(unmitigatedLossUsd * 3.67);
+
+  // Proactive Expenditure (Scheduled mechanical grading + upwind sand-deflection fencing + quarterly UAV LiDAR)
+  const fenceMeters = Math.round(Math.max(320, Math.min(1200, (vol12M / 120) * 1.4)));
+  const proactiveExpUsd = Math.round(vol12M * 14.5 + fenceMeters * 95 + 24000);
+  const proactiveExpAed = Math.round(proactiveExpUsd * 3.67);
+
+  const avoidedLossUsd = Math.max(0, unmitigatedLossUsd - proactiveExpUsd);
+  const avoidedLossAed = Math.round(avoidedLossUsd * 3.67);
+  const roiMultiple = +(unmitigatedLossUsd / Math.max(1, proactiveExpUsd)).toFixed(1);
+
+  // Composite Quantitative Risk Score (0-100)
+  const breachedNow = risks.filter((r) => r.minClearanceM <= 2.0).length;
+  const riskScore = Math.min(
+    98,
+    Math.max(
+      24,
+      Math.round(
+        35 +
+          Math.min(30, rateMYr * 1.6) +
+          (breachedNow > 0 ? 24 : primaryAsset.severity === 'WARNING' ? 14 : 4) +
+          Math.min(12, annualRowFluxM3 / 3500)
+      )
+    )
+  );
+
+  // Site-specific Disaster Cascade & Immediate Field Action Plan
+  let disasterTitle = 'Unmitigated Corridor Sand Burial & Operational Outage';
+  let disasterImpact = `Continued ${rateMYr.toFixed(1)} m/yr advance along ${azimuthDeg}° projects ~${downtimeDaysYr} days/yr of emergency lane closures, emergency heavy-plant mobilization, and accelerated pavement/asset degradation.`;
+  const upwindBearing = (azimuthDeg + 180) % 360;
+
+  if (scenario.id === 'dubai-albadayer') {
+    disasterTitle = 'E44 Multi-Lane Sand Burial & HV Tower Footing Encroachment';
+    disasterImpact = `During peak NW Shamal gusts, unchecked ${rateMYr.toFixed(1)} m/yr slip-face advance risks multi-lane E44 Dubai–Hatta highway drift closures (~${downtimeDaysYr} days/yr), severe low-visibility vehicle collisions, and sand overburden around DEWA 132 kV pylon access tracks.`;
+  } else if (scenario.id === 'dubai-lehab') {
+    disasterTitle = 'Desert Trunkline Overburden & Access Road Cut-Off';
+    disasterImpact = `Transverse ridges advancing at ${rateMYr.toFixed(1)} m/yr bury the 36" Gas Trunkline cathodic inspection corridor and sever Lehbab Desert Access Road (~${downtimeDaysYr} days/yr disruption), forcing costly emergency excavator deployment.`;
+  } else if (scenario.id === 'coastal-foredune') {
+    disasterTitle = 'Storm Overwash Washout & NC Highway 12 Evacuation Severance';
+    disasterImpact = `Foredune scarp retreat and blowout overwash risk severing NC Highway 12 during the next tropical storm (~${downtimeDaysYr} days/yr closure), undermining the geotextile revetment and exposing back-barrier assets to surge inundation.`;
+  }
+
+  const immediateActions = [
+    {
+      window: '0–7 DAYS',
+      priority: 'URGENT',
+      action: `Mobilize mechanical graders to clear ~${Math.round(observedRowVol * 0.35).toLocaleString()} m³ critical shoulder sand along ${primaryAsset.name} and install hazard signage / telemetry alerts.`
+    },
+    {
+      window: '8–30 DAYS',
+      priority: 'HIGH',
+      action: `Install ${fenceMeters.toLocaleString()} m of porous upwind sand-deflection fencing perpendicular to ${upwindBearing}° windward fetch (25–35 m upwind of ROW) to trap saltating sand before highway/utility reach.`
+    },
+    {
+      window: '31–90 DAYS',
+      priority: 'CONTROL',
+      action: `Execute follow-up RTK UAV LiDAR verification sortie (LoD₉₅ ≤ 6 cm) to audit fence trap efficiency, update DoD sediment budget, and lock quarterly maintenance schedule.`
+    }
+  ];
+
   // Build unified Historical -> Predictive trajectory curve for inline canvas chart
   const histScale = observedRowVol / Math.max(1, dod.accretionVol);
   const historyPoints = series.map((s) => ({
@@ -821,6 +892,21 @@ export function computePredictiveForecast(scenario, baseEpoch, targetEpoch, dod,
       usdHigh: costUsdHigh,
       aedLow: costAedLow,
       aedHigh: costAedHigh
+    },
+    executiveAnalytics: {
+      riskScore,
+      downtimeDaysYr,
+      fenceMeters,
+      disasterTitle,
+      disasterImpact,
+      unmitigatedLossUsd,
+      unmitigatedLossAed,
+      proactiveExpUsd,
+      proactiveExpAed,
+      avoidedLossUsd,
+      avoidedLossAed,
+      roiMultiple,
+      immediateActions
     },
     chartData: {
       historyPoints,

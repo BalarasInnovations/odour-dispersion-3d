@@ -78,11 +78,13 @@ const el = {
   gapModal: document.getElementById('gapModal'),
   forecastModal: document.getElementById('forecastModal'),
   forecastSeverityBadge: document.getElementById('forecastSeverityBadge'),
+  forecastRiskScorePill: document.getElementById('forecastRiskScorePill'),
   forecastSubHeader: document.getElementById('forecastSubHeader'),
-  forecastSummaryBox: document.getElementById('forecastSummaryBox'),
+  forecastDisasterCard: document.getElementById('forecastDisasterCard'),
+  forecastFinanceCard: document.getElementById('forecastFinanceCard'),
   forecastHorizons: document.getElementById('forecastHorizons'),
   forecastAssetTable: document.getElementById('forecastAssetTable'),
-  forecastCostCard: document.getElementById('forecastCostCard'),
+  forecastActionsCard: document.getElementById('forecastActionsCard'),
   replaySimBtn: document.getElementById('replaySimBtn'),
   exportForecastBtn: document.getElementById('exportForecastBtn'),
   dropZone: document.getElementById('dropZone'),
@@ -372,14 +374,47 @@ function openForecastModal() {
   if (!state.lastAnalytics) return;
   const { sc, baseEpoch, targetEpoch, dod, migration, risks, series } = state.lastAnalytics;
   const fc = computePredictiveForecast(sc, baseEpoch, targetEpoch, dod, migration, risks, series);
+  const ex = fc.executiveAnalytics;
   state.lastForecast = fc;
 
-  el.forecastSeverityBadge.textContent = `${fc.overallSeverity} FORECAST`;
+  el.forecastSeverityBadge.textContent = `${fc.overallSeverity} RISK`;
   el.forecastSeverityBadge.className = `sev-pill ${fc.overallSeverity}`;
-  el.forecastSubHeader.textContent = `${fc.siteName} · Simulation Span: ${fc.epochSpan} · Observed Rate: ${fc.rateMYr.toFixed(1)} m/yr (${fc.azimuthDeg}° ${formatCompass(fc.azimuthDeg)})`;
+  el.forecastRiskScorePill.textContent = `RISK INDEX ${ex.riskScore}/100`;
+  el.forecastSubHeader.textContent = `${fc.siteName} · Span ${fc.epochSpan} · Velocity ${fc.rateMYr.toFixed(1)} m/yr (${fc.azimuthDeg}° ${formatCompass(fc.azimuthDeg)})`;
 
-  el.forecastSummaryBox.className = `forecast-summary sev-${fc.overallSeverity}`;
-  el.forecastSummaryBox.innerHTML = `<strong>${fc.actionWindow}:</strong> ${fc.executiveSummary}`;
+  // Pillar 1 & 2: Risk & Unmitigated Disaster Scenario
+  el.forecastDisasterCard.innerHTML = `
+    <div class="exec-kicker">
+      <span>1. Risk &amp; Unmitigated Disaster Scenario</span>
+      <span class="val-red mono">~${ex.downtimeDaysYr} days/yr outage risk</span>
+    </div>
+    <div class="exec-headline">${ex.disasterTitle}</div>
+    <div class="exec-body">${ex.disasterImpact}</div>
+  `;
+
+  // Pillar 3 & 4: Economic Loss vs Proactive Expenditure & ROI
+  el.forecastFinanceCard.innerHTML = `
+    <div class="exec-kicker">
+      <span>2. Economic Loss vs. Proactive Expenditure (12-Mo)</span>
+      <span class="mono" style="color:#a9deb1;">${ex.roiMultiple}× ROI</span>
+    </div>
+    <div class="fin-grid">
+      <div class="fin-metric">
+        <span>Unmitigated Disaster Loss</span>
+        <strong class="val-red mono">AED ${(ex.unmitigatedLossAed / 1e6).toFixed(2)}M</strong>
+        <small class="mono">USD $${(ex.unmitigatedLossUsd / 1e6).toFixed(2)}M (reactive + outage)</small>
+      </div>
+      <div class="fin-metric">
+        <span>Proactive Mitigation Capex</span>
+        <strong class="val-amber mono">AED ${(ex.proactiveExpAed / 1e6).toFixed(2)}M</strong>
+        <small class="mono">USD $${(ex.proactiveExpUsd / 1e6).toFixed(2)}M (grading + ${ex.fenceMeters}m fence)</small>
+      </div>
+    </div>
+    <div class="roi-banner">
+      <span><strong>Net Avoided Loss (12-Mo):</strong> AED ${(ex.avoidedLossAed / 1e6).toFixed(2)}M (USD $${(ex.avoidedLossUsd / 1e6).toFixed(2)}M)</span>
+      <span class="mono"><strong>${ex.roiMultiple}× Return</strong></span>
+    </div>
+  `;
 
   el.forecastHorizons.innerHTML = fc.horizons
     .map(
@@ -391,8 +426,7 @@ function openForecastModal() {
         </div>
         <div class="horizon-main mono">+${h.advanceM.toFixed(1)} m</div>
         <div class="horizon-meta">
-          Band: ${h.advanceLowM.toFixed(1)}–${h.advanceHighM.toFixed(1)} m (±15%)<br/>
-          Projected ROW Load: <strong class="mono">${Math.round(h.projectedRowVolM3).toLocaleString()} m³</strong>
+          Band: ${h.advanceLowM.toFixed(1)}–${h.advanceHighM.toFixed(1)} m · ROW Load: <strong class="mono">${Math.round(h.projectedRowVolM3).toLocaleString()} m³</strong>
         </div>
       </div>
     `
@@ -417,15 +451,23 @@ function openForecastModal() {
     })
     .join('');
 
-  const c = fc.costEstimate;
-  el.forecastCostCard.innerHTML = `
-    <div>
-      <div class="panel-title" style="margin-bottom:4px;">12-Month Mitigation Budget</div>
-      <div class="cost-big mono">AED ${(c.aedLow / 1e6).toFixed(2)}M – ${(c.aedHigh / 1e6).toFixed(2)}M</div>
-      <div class="cost-sub mono">USD $${Math.round(c.usdLow / 1000).toLocaleString()}k – $${Math.round(c.usdHigh / 1000).toLocaleString()}k</div>
+  // Pillar 5: Time-Boxed Immediate Action Plan
+  el.forecastActionsCard.innerHTML = `
+    <div class="panel-title" style="margin-bottom:5px;">
+      <span>3. Immediate Action Plan</span>
+      <span class="val-amber mono">${fc.actionWindow}</span>
     </div>
-    <div class="cost-note">
-      Indicative mechanical clearance &amp; upwind sand-deflection fencing estimate for <strong>${c.vol12M.toLocaleString()} m³</strong> projected 12-mo ROW burden (benchmark: $13–$18 / m³).
+    <div class="action-list">
+      ${ex.immediateActions
+        .map(
+          (a) => `
+        <div class="action-item">
+          <div class="action-win mono">${a.window}<br/><span style="color:var(--text-3)">${a.priority}</span></div>
+          <div>${a.action}</div>
+        </div>
+      `
+        )
+        .join('')}
     </div>
   `;
 

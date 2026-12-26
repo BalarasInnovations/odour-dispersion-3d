@@ -822,10 +822,10 @@ input[type="range"] {
 }
 
 .modal-wide { max-width: 880px; }
-.modal-forecast { max-width: 900px; border-top: 3px solid var(--amber); }
+.modal-forecast { max-width: 960px; border-top: 3px solid var(--red); }
 
 .forecast-header {
-  padding: 10px 14px;
+  padding: 9px 14px;
 }
 
 .forecast-title-row {
@@ -835,43 +835,130 @@ input[type="range"] {
   flex-wrap: wrap;
 }
 
+.risk-score-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--bg-3);
+  border: 1px solid var(--border-strong);
+  color: #e8c27a;
+}
+
 .forecast-sub {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--text-2);
   margin-top: 2px;
 }
 
-.forecast-summary {
-  padding: 9px 12px;
-  border-radius: 6px;
-  background: var(--bg-2);
-  border: 1px solid var(--border-strong);
-  border-left: 3px solid var(--red);
-  margin-bottom: 10px;
-  font-size: 12px;
-  line-height: 1.48;
-  color: var(--text-1);
+.exec-top-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 9px;
+  margin-bottom: 9px;
 }
 
-.forecast-summary.sev-WARNING { border-left-color: var(--amber); }
-.forecast-summary.sev-MONITOR { border-left-color: var(--primary); }
+.exec-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px 11px;
+}
+
+.exec-disaster {
+  border-left: 3px solid var(--red);
+}
+
+.exec-finance {
+  border-left: 3px solid var(--green);
+}
+
+.exec-kicker {
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-2);
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.exec-headline {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-1);
+  margin-bottom: 4px;
+}
+
+.exec-body {
+  font-size: 11px;
+  color: var(--text-2);
+  line-height: 1.42;
+}
+
+.fin-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.fin-metric {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 5px 7px;
+}
+
+.fin-metric span {
+  display: block;
+  font-size: 9px;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.fin-metric strong {
+  display: block;
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.fin-metric small {
+  font-size: 9.5px;
+  color: var(--text-2);
+}
+
+.roi-banner {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: rgba(94, 163, 104, 0.14);
+  border: 1px solid rgba(94, 163, 104, 0.35);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #a9deb1;
+}
 
 .forecast-horizons {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 9px;
 }
 
 .horizon-card {
   background: var(--bg-2);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 8px 10px;
+  padding: 7px 9px;
 }
 
 .horizon-label {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -881,28 +968,28 @@ input[type="range"] {
 }
 
 .horizon-main {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: #e0b366;
-  margin-top: 4px;
+  margin-top: 3px;
 }
 
 .horizon-meta {
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--text-2);
-  margin-top: 3px;
-  line-height: 1.4;
+  margin-top: 2px;
+  line-height: 1.38;
 }
 
 .forecast-chart-panel {
   border: 1px solid var(--border);
   border-radius: 6px;
   overflow: hidden;
-  margin-bottom: 10px;
+  margin-bottom: 9px;
 }
 
 .forecast-chart-wrap {
-  height: 150px;
+  height: 126px;
   background: #11141a;
 }
 
@@ -914,45 +1001,56 @@ input[type="range"] {
 
 .forecast-bottom-grid {
   display: grid;
-  grid-template-columns: 1.35fr 0.65fr;
-  gap: 10px;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 9px;
 }
 
 .forecast-table-wrap {
   background: var(--bg-2);
   border: 1px solid var(--border);
   border-radius: 6px;
-  padding: 8px 10px;
+  padding: 8px 9px;
   overflow-x: auto;
 }
 
-.forecast-cost-card {
+.exec-actions-card {
   background: var(--bg-2);
   border: 1px solid var(--border);
   border-left: 3px solid var(--amber);
   border-radius: 6px;
-  padding: 9px 11px;
+  padding: 8px 10px;
+}
+
+.action-list {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
+  gap: 5px;
 }
 
-.cost-big {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-1);
-}
-
-.cost-sub {
-  font-size: 11px;
-  color: #e0b366;
-}
-
-.cost-note {
-  font-size: 10px;
-  color: var(--text-3);
+.action-item {
+  display: grid;
+  grid-template-columns: 68px 1fr;
+  gap: 7px;
+  font-size: 10.5px;
   line-height: 1.38;
+  color: var(--text-2);
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.action-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.action-win {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #e8c27a;
+}
+
+.action-item strong {
+  color: var(--text-1);
 }
 
 .modal-header {
