@@ -6,7 +6,7 @@
   <title>Balaras Sand Dune Analytics — CesiumJS UAV Photogrammetry &amp; LiDAR Platform</title>
   <link rel="icon" href="./assets/favicon.ico" />
   <link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css" />
-  <link rel="stylesheet" href="./src/styles/main.css?v=4" />
+  <link rel="stylesheet" href="./src/styles/main.css?v=5" />
   <script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>
 </head>
 <body>
@@ -61,6 +61,10 @@
       </div>
 
       <div class="topbar-actions">
+        <button id="openForecastBtn" class="btn btn-forecast" title="Open 24-Month Predictive Encroachment Forecast">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12.5L6 8.5l3 2.5 5-6.5M10.5 4.5H14V8"/></svg>
+          <span>Forecast</span>
+        </button>
         <button id="openUploadBtn" class="btn btn-subtle" title="Import UAV .asc / .csv / .xyz survey">
           <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 10V2.5M5 5.5L8 2.5l3 3M2.5 11v2a.5.5 0 00.5.5h10a.5.5 0 00.5-.5v-2"/></svg>
           <span>Import</span>
@@ -326,6 +330,74 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js?v=4"></script>
+  <!-- MODAL: POST-SIMULATION PREDICTIVE ENCROACHMENT FORECAST -->
+  <div id="forecastModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-forecast">
+      <div class="modal-header forecast-header">
+        <div class="modal-title-brand">
+          <span class="balaras-logo-wrap balaras-logo-md">
+            <img src="./assets/balaras-logo.png?v=3" alt="Balaras Innovations" class="balaras-logo-img" />
+          </span>
+          <div>
+            <div class="forecast-title-row">
+              <h3>Predictive Dune Encroachment &amp; Mitigation Forecast</h3>
+              <span id="forecastSeverityBadge" class="sev-pill CRITICAL">CRITICAL</span>
+            </div>
+            <div id="forecastSubHeader" class="forecast-sub mono">Computing 24-month trajectory...</div>
+          </div>
+        </div>
+        <button class="modal-close" data-close="forecastModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="forecastSummaryBox" class="forecast-summary"></div>
+
+        <div id="forecastHorizons" class="forecast-horizons"></div>
+
+        <div class="forecast-chart-panel">
+          <div class="chart-header">
+            <span class="chart-title">Corridor Sand Accumulation Trajectory (Historical UAV Sorties → +24-Month Cone, ±15% Wind Band)</span>
+            <span class="chart-legend">
+              <i class="dot dot-acc"></i>Measured
+              <i class="dot dot-target"></i>Projected
+              <i class="dot dot-ero"></i>ROW Threshold
+            </span>
+          </div>
+          <div class="forecast-chart-wrap">
+            <canvas id="forecastChartCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="forecast-bottom-grid">
+          <div class="forecast-table-wrap">
+            <div class="panel-title" style="margin-bottom:5px;">Projected Asset Clearance Horizon</div>
+            <table class="gap-table" id="forecastAssetTable">
+              <thead>
+                <tr>
+                  <th>Monitored Asset</th>
+                  <th>Now</th>
+                  <th>+6 mo</th>
+                  <th>+12 mo</th>
+                  <th>+24 mo</th>
+                  <th>12m Load</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="forecastCostCard" class="forecast-cost-card"></div>
+        </div>
+
+        <div class="modal-footer-row" style="margin-top:12px;">
+          <div style="display:flex; gap:8px;">
+            <button id="replaySimBtn" class="btn btn-subtle">Replay Simulation</button>
+            <button id="exportForecastBtn" class="btn btn-subtle">Export Forecast JSON</button>
+          </div>
+          <button class="btn btn-primary" data-close="forecastModal">Inspect 3D Map</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js?v=5"></script>
 </body>
 </html>

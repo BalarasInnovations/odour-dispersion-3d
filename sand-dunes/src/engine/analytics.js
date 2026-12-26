@@ -691,3 +691,142 @@ export function parseUploadedUAVData(filename, text, scenario, referenceEpoch) {
     }
   };
 }
+
+/**
+ * Compute forward 6 / 12 / 24-month predictive dune encroachment, corridor sand load,
+ * confidence bounds (+/-15% wind variability), and indicative mitigation cost estimates.
+ */
+export function computePredictiveForecast(scenario, baseEpoch, targetEpoch, dod, migration, risks, series) {
+  const deltaYears = Math.max(0.25, migration.deltaYears || 1.0);
+  const rateMYr = Math.max(0.5, migration.meanRateMYr || 10.0);
+  const azimuthDeg = Math.round(migration.meanAzimuth || scenario.migrationAzimuthDeg || 110);
+
+  // Total observed corridor sand deposition across monitored assets & annualized flux
+  const observedRowVol = risks.reduce((acc, r) => acc + r.bufferAccretionVol, 0);
+  const annualRowFluxM3 = Math.max(850, observedRowVol / deltaYears);
+
+  // Identify most critical asset for headline executive alert
+  const sevRank = { CRITICAL: 3, WARNING: 2, MONITOR: 1, SAFE: 0 };
+  const sortedRisks = [...risks].sort(
+    (a, b) => (sevRank[b.severity] - sevRank[a.severity]) || (a.minClearanceM - b.minClearanceM)
+  );
+  const primaryAsset = sortedRisks[0] || {
+    name: 'Monitored Corridor',
+    severity: 'MONITOR',
+    minClearanceM: 25,
+    bufferAccretionVol: 0,
+    ttiMonths: 24
+  };
+
+  const horizons = [6, 12, 24].map((months) => {
+    const yrs = months / 12;
+    const advanceM = rateMYr * yrs;
+    const advanceLowM = advanceM * 0.85;
+    const advanceHighM = advanceM * 1.15;
+    const projectedRowVolM3 = observedRowVol + annualRowFluxM3 * yrs;
+    const breachedCount = risks.filter((r) => Math.max(0, r.minClearanceM - advanceM) <= 1.0).length;
+
+    return {
+      months,
+      label: `+${months} Months`,
+      advanceM,
+      advanceLowM,
+      advanceHighM,
+      projectedRowVolM3,
+      breachedCount,
+      totalAssets: risks.length
+    };
+  });
+
+  // Per-asset forward clearance & 12-month projected sand burden
+  const assetProjections = sortedRisks.map((r) => {
+    const assetFluxYr = Math.max(300, r.bufferAccretionVol / deltaYears);
+    const clr6 = Math.max(0, r.minClearanceM - rateMYr * 0.5);
+    const clr12 = Math.max(0, r.minClearanceM - rateMYr * 1.0);
+    const clr24 = Math.max(0, r.minClearanceM - rateMYr * 2.0);
+    return {
+      name: r.name,
+      type: r.type,
+      severity: r.severity,
+      currentClearanceM: r.minClearanceM,
+      clr6,
+      clr12,
+      clr24,
+      vol12mM3: Math.round(r.bufferAccretionVol + assetFluxYr)
+    };
+  });
+
+  // Indicative arid highway mechanical clearance + sand-fence benchmark (~$13-$18/m3 => ~48-66 AED/m3)
+  const vol12M = horizons[1].projectedRowVolM3;
+  const costUsdLow = Math.round(vol12M * 13);
+  const costUsdHigh = Math.round(vol12M * 18);
+  const costAedLow = Math.round(costUsdLow * 3.67);
+  const costAedHigh = Math.round(costUsdHigh * 3.67);
+
+  // Build unified Historical -> Predictive trajectory curve for inline canvas chart
+  const histScale = observedRowVol / Math.max(1, dod.accretionVol);
+  const historyPoints = series.map((s) => ({
+    label: s.label,
+    volM3: Math.round(s.accretionVol * histScale),
+    isForecast: false
+  }));
+  const lastHistVol = historyPoints.length ? historyPoints[historyPoints.length - 1].volM3 : Math.round(observedRowVol);
+
+  const forecastPoints = [6, 12, 18, 24].map((m) => {
+    const yrs = m / 12;
+    const mid = lastHistVol + annualRowFluxM3 * yrs;
+    return {
+      label: `+${m}m`,
+      volM3: Math.round(mid),
+      lowM3: Math.round(lastHistVol + annualRowFluxM3 * yrs * 0.85),
+      highM3: Math.round(lastHistVol + annualRowFluxM3 * yrs * 1.15),
+      isForecast: true
+    };
+  });
+
+  // Intervention threshold (corridor capacity limit before lane closure / pipeline burial)
+  const capacityThresholdM3 = Math.round(Math.max(8000, lastHistVol * 0.78));
+
+  let overallSeverity = 'MONITOR';
+  let actionWindow = 'Scheduled Quarterly Patrol';
+  let executiveSummary = `Dune crests are migrating at ${rateMYr.toFixed(1)} m/yr (${azimuthDeg}°). Maintain quarterly UAV LiDAR flights to track corridor margin.`;
+
+  if (primaryAsset.severity === 'CRITICAL') {
+    overallSeverity = 'CRITICAL';
+    actionWindow = 'Immediate Action (< 30 Days)';
+    executiveSummary = `Active dune front advancing at ${rateMYr.toFixed(1)} m/yr (${azimuthDeg}°) is actively encroaching ${primaryAsset.name}. Without upwind sand-deflection fencing & grading, +${Math.round(annualRowFluxM3).toLocaleString()} m³/yr will accumulate inside monitored ROW corridors.`;
+  } else if (primaryAsset.severity === 'WARNING') {
+    overallSeverity = 'WARNING';
+    actionWindow = 'Priority Mitigation (< 90 Days)';
+    executiveSummary = `Measured migration (${rateMYr.toFixed(1)} m/yr at ${azimuthDeg}°) is projected to breach ${primaryAsset.name} within ${primaryAsset.ttiMonths.toFixed(1)} months. Proactive upwind sand fencing reduces emergency clearing cost by 40–55%.`;
+  }
+
+  return {
+    siteName: scenario.name,
+    location: scenario.location,
+    epochSpan: `${baseEpoch.date} → ${targetEpoch.date}`,
+    rateMYr,
+    azimuthDeg,
+    observedRowVol: Math.round(observedRowVol),
+    annualRowFluxM3: Math.round(annualRowFluxM3),
+    overallSeverity,
+    actionWindow,
+    executiveSummary,
+    primaryAsset,
+    horizons,
+    assetProjections,
+    costEstimate: {
+      vol12M: Math.round(vol12M),
+      usdLow: costUsdLow,
+      usdHigh: costUsdHigh,
+      aedLow: costAedLow,
+      aedHigh: costAedHigh
+    },
+    chartData: {
+      historyPoints,
+      forecastPoints,
+      capacityThresholdM3
+    }
+  };
+}
+

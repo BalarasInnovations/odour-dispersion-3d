@@ -12,11 +12,12 @@ import {
   evaluateInfrastructureRisk,
   extractCrossSection,
   computeTimelineSeries,
-  parseUploadedUAVData
+  parseUploadedUAVData,
+  computePredictiveForecast
 } from './engine/analytics.js';
 import { DuneCesiumViewer } from './viz/cesium3d.js';
 import { DuneMap2D } from './viz/map2d.js';
-import { CrossSectionChart, TimeSeriesChart } from './viz/charts.js';
+import { CrossSectionChart, TimeSeriesChart, ForecastChart } from './viz/charts.js';
 
 const scenarios = createAllScenarios();
 
@@ -71,9 +72,19 @@ const el = {
   riskCards: document.getElementById('riskCards'),
   openUploadBtn: document.getElementById('openUploadBtn'),
   openGapBtn: document.getElementById('openGapBtn'),
+  openForecastBtn: document.getElementById('openForecastBtn'),
   exportReportBtn: document.getElementById('exportReportBtn'),
   uploadModal: document.getElementById('uploadModal'),
   gapModal: document.getElementById('gapModal'),
+  forecastModal: document.getElementById('forecastModal'),
+  forecastSeverityBadge: document.getElementById('forecastSeverityBadge'),
+  forecastSubHeader: document.getElementById('forecastSubHeader'),
+  forecastSummaryBox: document.getElementById('forecastSummaryBox'),
+  forecastHorizons: document.getElementById('forecastHorizons'),
+  forecastAssetTable: document.getElementById('forecastAssetTable'),
+  forecastCostCard: document.getElementById('forecastCostCard'),
+  replaySimBtn: document.getElementById('replaySimBtn'),
+  exportForecastBtn: document.getElementById('exportForecastBtn'),
   dropZone: document.getElementById('dropZone'),
   uavFileInput: document.getElementById('uavFileInput'),
   uploadStatus: document.getElementById('uploadStatus'),
@@ -94,6 +105,7 @@ const viewer3D = new DuneCesiumViewer(document.getElementById('cesiumContainer')
 });
 const crossChart = new CrossSectionChart(document.getElementById('crossSectionCanvas'));
 const timeChart = new TimeSeriesChart(document.getElementById('timeSeriesCanvas'));
+const forecastChart = new ForecastChart(document.getElementById('forecastChartCanvas'));
 const map2D = new DuneMap2D(document.getElementById('canvas2d'), {
   onTransectChange: (newTransect) => {
     state.transect = newTransect;
@@ -356,6 +368,71 @@ function stopPlayback() {
   el.playTimelineBtn.querySelector('span').textContent = 'Play';
 }
 
+function openForecastModal() {
+  if (!state.lastAnalytics) return;
+  const { sc, baseEpoch, targetEpoch, dod, migration, risks, series } = state.lastAnalytics;
+  const fc = computePredictiveForecast(sc, baseEpoch, targetEpoch, dod, migration, risks, series);
+  state.lastForecast = fc;
+
+  el.forecastSeverityBadge.textContent = `${fc.overallSeverity} FORECAST`;
+  el.forecastSeverityBadge.className = `sev-pill ${fc.overallSeverity}`;
+  el.forecastSubHeader.textContent = `${fc.siteName} · Simulation Span: ${fc.epochSpan} · Observed Rate: ${fc.rateMYr.toFixed(1)} m/yr (${fc.azimuthDeg}° ${formatCompass(fc.azimuthDeg)})`;
+
+  el.forecastSummaryBox.className = `forecast-summary sev-${fc.overallSeverity}`;
+  el.forecastSummaryBox.innerHTML = `<strong>${fc.actionWindow}:</strong> ${fc.executiveSummary}`;
+
+  el.forecastHorizons.innerHTML = fc.horizons
+    .map(
+      (h) => `
+      <div class="horizon-card">
+        <div class="horizon-label">
+          <span>${h.label} Horizon</span>
+          <span class="mono">${h.breachedCount}/${h.totalAssets} Breached</span>
+        </div>
+        <div class="horizon-main mono">+${h.advanceM.toFixed(1)} m</div>
+        <div class="horizon-meta">
+          Band: ${h.advanceLowM.toFixed(1)}–${h.advanceHighM.toFixed(1)} m (±15%)<br/>
+          Projected ROW Load: <strong class="mono">${Math.round(h.projectedRowVolM3).toLocaleString()} m³</strong>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+
+  const tbody = el.forecastAssetTable.querySelector('tbody');
+  tbody.innerHTML = fc.assetProjections
+    .map((a) => {
+      const fmtC = (v) =>
+        v <= 0.5 ? '<span class="val-red">BREACH</span>' : `${v.toFixed(1)} m`;
+      return `
+        <tr>
+          <td><strong>${a.name}</strong></td>
+          <td class="mono">${fmtC(a.currentClearanceM)}</td>
+          <td class="mono">${fmtC(a.clr6)}</td>
+          <td class="mono">${fmtC(a.clr12)}</td>
+          <td class="mono">${fmtC(a.clr24)}</td>
+          <td class="mono">+${a.vol12mM3.toLocaleString()} m³</td>
+        </tr>
+      `;
+    })
+    .join('');
+
+  const c = fc.costEstimate;
+  el.forecastCostCard.innerHTML = `
+    <div>
+      <div class="panel-title" style="margin-bottom:4px;">12-Month Mitigation Budget</div>
+      <div class="cost-big mono">AED ${(c.aedLow / 1e6).toFixed(2)}M – ${(c.aedHigh / 1e6).toFixed(2)}M</div>
+      <div class="cost-sub mono">USD $${Math.round(c.usdLow / 1000).toLocaleString()}k – $${Math.round(c.usdHigh / 1000).toLocaleString()}k</div>
+    </div>
+    <div class="cost-note">
+      Indicative mechanical clearance &amp; upwind sand-deflection fencing estimate for <strong>${c.vol12M.toLocaleString()} m³</strong> projected 12-mo ROW burden (benchmark: $13–$18 / m³).
+    </div>
+  `;
+
+  el.forecastModal.classList.remove('hidden');
+  requestAnimationFrame(() => forecastChart.update(fc.chartData));
+}
+
 function togglePlayback() {
   if (state.playing) {
     stopPlayback();
@@ -364,19 +441,23 @@ function togglePlayback() {
   state.playing = true;
   el.playTimelineBtn.querySelector('span').textContent = 'Pause';
   const sc = getScenario();
-  if (state.targetEpochIndex >= sc.epochs.length - 1) {
-    state.targetEpochIndex = Math.min(sc.epochs.length - 1, state.baseEpochIndex + 1);
-    el.targetEpochSelect.value = String(state.targetEpochIndex);
-    recomputeAndRender();
-  }
+
+  // Always start a clean playback sweep from Epoch 2 (or baseline+1) through final epoch
+  state.targetEpochIndex = Math.min(sc.epochs.length - 1, state.baseEpochIndex + 1);
+  el.targetEpochSelect.value = String(state.targetEpochIndex);
+  recomputeAndRender();
+
   state.playTimer = setInterval(() => {
     const s = getScenario();
-    let next = state.targetEpochIndex + 1;
-    if (next >= s.epochs.length) next = Math.min(s.epochs.length - 1, state.baseEpochIndex + 1);
-    state.targetEpochIndex = next;
-    el.targetEpochSelect.value = String(next);
+    if (state.targetEpochIndex >= s.epochs.length - 1) {
+      stopPlayback();
+      setTimeout(() => openForecastModal(), 450);
+      return;
+    }
+    state.targetEpochIndex += 1;
+    el.targetEpochSelect.value = String(state.targetEpochIndex);
     recomputeAndRender();
-  }, 1150);
+  }, 900);
 }
 
 function handleUploadedFile(file) {
@@ -467,7 +548,8 @@ function exportJsonReport() {
       timeToImpactMonths: +r.ttiMonths.toFixed(1),
       bufferAccretionM3: Math.round(r.bufferAccretionVol),
       recommendation: r.recommendation
-    }))
+    })),
+    predictiveForecast24Mo: state.lastForecast || computePredictiveForecast(sc, baseEpoch, targetEpoch, dod, migration, risks, state.lastAnalytics.series)
   };
 
   const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
@@ -572,13 +654,19 @@ el.basemapSelect.addEventListener('change', () => {
 
 el.openUploadBtn.addEventListener('click', () => el.uploadModal.classList.remove('hidden'));
 el.openGapBtn.addEventListener('click', () => el.gapModal.classList.remove('hidden'));
+el.openForecastBtn.addEventListener('click', openForecastModal);
 el.exportReportBtn.addEventListener('click', exportJsonReport);
+el.exportForecastBtn.addEventListener('click', exportJsonReport);
+el.replaySimBtn.addEventListener('click', () => {
+  el.forecastModal.classList.add('hidden');
+  togglePlayback();
+});
 el.downloadSampleCsvBtn.addEventListener('click', downloadSampleCSV);
 
 document.querySelectorAll('[data-close]').forEach((btn) => {
   btn.addEventListener('click', () => document.getElementById(btn.dataset.close).classList.add('hidden'));
 });
-[el.uploadModal, el.gapModal].forEach((m) => {
+[el.uploadModal, el.gapModal, el.forecastModal].forEach((m) => {
   m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); });
 });
 

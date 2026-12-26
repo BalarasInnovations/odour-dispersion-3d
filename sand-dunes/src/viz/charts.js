@@ -301,3 +301,174 @@ export class TimeSeriesChart {
     ctx.stroke();
   }
 }
+
+/**
+ * Predictive 24-Month Corridor Sand Accumulation Chart with +/-15% Confidence Cone
+ */
+export class ForecastChart {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.chartData = null;
+  }
+
+  resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = this.canvas.getBoundingClientRect();
+    const w = Math.max(10, Math.floor(rect.width * dpr));
+    const h = Math.max(10, Math.floor(rect.height * dpr));
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+    }
+    this.render();
+  }
+
+  update(chartData) {
+    this.chartData = chartData;
+    this.resize();
+  }
+
+  render() {
+    if (!this.chartData) return;
+    const { historyPoints, forecastPoints, capacityThresholdM3 } = this.chartData;
+    const allPts = [...historyPoints, ...forecastPoints];
+    if (allPts.length < 2) return;
+
+    const ctx = this.ctx;
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#11141a';
+    ctx.fillRect(0, 0, w, h);
+
+    const padL = 52 * dpr;
+    const padR = 18 * dpr;
+    const padT = 18 * dpr;
+    const padB = 24 * dpr;
+    const pw = w - padL - padR;
+    const ph = h - padT - padB;
+    if (pw <= 10 || ph <= 10) return;
+
+    let maxV = capacityThresholdM3 * 1.15;
+    for (const p of allPts) {
+      maxV = Math.max(maxV, p.highM3 || p.volM3);
+    }
+    maxV = Math.max(1000, maxV * 1.12);
+
+    const sx = (idx) => padL + (idx / (allPts.length - 1)) * pw;
+    const sy = (v) => padT + (1 - v / maxV) * ph;
+    const splitIdx = historyPoints.length - 1;
+
+    // Horizontal gridlines
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+    ctx.lineWidth = 1;
+    ctx.font = `500 ${8.5 * dpr}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.fillStyle = '#8b929e';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+
+    for (let t = 0; t <= 4; t++) {
+      const v = (maxV * t) / 4;
+      const y = sy(v);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(w - padR, y);
+      ctx.stroke();
+      const lbl = v >= 1000 ? `${(v / 1000).toFixed(0)}k` : `${Math.round(v)}`;
+      ctx.fillText(`${lbl} m³`, padL - 6 * dpr, y);
+    }
+
+    // Forecast zone subtle tint
+    const nowX = sx(splitIdx);
+    ctx.fillStyle = 'rgba(214, 76, 65, 0.06)';
+    ctx.fillRect(nowX, padT, w - padR - nowX, ph);
+
+    // Vertical NOW separator
+    ctx.strokeStyle = 'rgba(230, 232, 236, 0.35)';
+    ctx.lineWidth = 1.2 * dpr;
+    ctx.setLineDash([4 * dpr, 3 * dpr]);
+    ctx.beginPath();
+    ctx.moveTo(nowX, padT);
+    ctx.lineTo(nowX, h - padB);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#cbd5e1';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('NOW', nowX, padT - 13 * dpr);
+
+    // ROW Capacity Threshold Line
+    const thrY = sy(capacityThresholdM3);
+    ctx.strokeStyle = 'rgba(214, 76, 65, 0.72)';
+    ctx.lineWidth = 1.2 * dpr;
+    ctx.setLineDash([5 * dpr, 4 * dpr]);
+    ctx.beginPath();
+    ctx.moveTo(padL, thrY);
+    ctx.lineTo(w - padR, thrY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#e26d63';
+    ctx.textAlign = 'left';
+    ctx.fillText('ROW Clearance Threshold', padL + 6 * dpr, thrY - 12 * dpr);
+
+    // +/- 15% Confidence Cone polygon
+    const anchorPt = historyPoints[splitIdx];
+    ctx.fillStyle = 'rgba(224, 179, 102, 0.20)';
+    ctx.beginPath();
+    ctx.moveTo(sx(splitIdx), sy(anchorPt.volM3));
+    forecastPoints.forEach((fp, j) => ctx.lineTo(sx(splitIdx + 1 + j), sy(fp.highM3)));
+    for (let j = forecastPoints.length - 1; j >= 0; j--) {
+      ctx.lineTo(sx(splitIdx + 1 + j), sy(forecastPoints[j].lowM3));
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Historical solid blue curve
+    ctx.strokeStyle = '#3b82c4';
+    ctx.lineWidth = 2.2 * dpr;
+    ctx.beginPath();
+    historyPoints.forEach((hp, i) => {
+      if (i === 0) ctx.moveTo(sx(i), sy(hp.volM3));
+      else ctx.lineTo(sx(i), sy(hp.volM3));
+    });
+    ctx.stroke();
+
+    // Projected dashed amber/red curve
+    ctx.strokeStyle = '#e0b366';
+    ctx.lineWidth = 2.2 * dpr;
+    ctx.setLineDash([6 * dpr, 4 * dpr]);
+    ctx.beginPath();
+    ctx.moveTo(sx(splitIdx), sy(anchorPt.volM3));
+    forecastPoints.forEach((fp, j) => ctx.lineTo(sx(splitIdx + 1 + j), sy(fp.volM3)));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Data point dots + X-axis labels
+    allPts.forEach((p, i) => {
+      const px = sx(i);
+      const py = sy(p.volM3);
+      ctx.fillStyle = p.isForecast ? '#e0b366' : '#67a7dc';
+      ctx.beginPath();
+      ctx.arc(px, py, 3.2 * dpr, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = p.isForecast ? '#e0b366' : '#8b929e';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(p.label, px, h - padB + 5 * dpr);
+    });
+
+    // Final +24m callout value
+    const last = forecastPoints[forecastPoints.length - 1];
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = `700 ${9 * dpr}px ui-monospace, monospace`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(`+${(last.volM3 / 1000).toFixed(1)}k m³`, sx(allPts.length - 1), sy(last.volM3) - 6 * dpr);
+  }
+}
+
