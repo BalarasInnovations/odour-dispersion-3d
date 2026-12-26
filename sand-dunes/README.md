@@ -1,4 +1,4 @@
-# DunePulse — Turnkey UAV Photogrammetry & LiDAR Sand Dune Analytics
+# Balaras Sand Dune Analytics — Turnkey UAV Photogrammetry & LiDAR Platform
 
 A browser-native, zero-dependency web application prototype uniting **UAV Structure-from-Motion (SfM) photogrammetry**, **multi-return UAV LiDAR point clouds**, **DEM-of-Difference (DoD) erosion/accretion budgeting with $LoD_{95}$ statistical noise masking**, **automated dune crest migration tracking (PSTP)**, and **geofenced infrastructure encroachment alerting**.
 

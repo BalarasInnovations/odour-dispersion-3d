@@ -1,5 +1,5 @@
 /**
- * DunePulse Main Application Controller (Balaras Innovations)
+ * Balaras Sand Dune Analytics — Main Application Controller (Balaras Innovations)
  */
 
 import { createAllScenarios } from './engine/datasets.js';
@@ -406,7 +406,7 @@ function handleUploadedFile(file) {
 function downloadSampleCSV() {
   const sc = getScenario();
   const ep = sc.epochs[sc.epochs.length - 1];
-  const lines = ['# Balaras Innovations DunePulse Sample UAV LiDAR Point Cloud (x_m,y_m,z_m,asprs_class)'];
+  const lines = ['# Balaras Sand Dune Analytics — Sample UAV LiDAR Point Cloud (x_m,y_m,z_m,asprs_class)'];
   const step = 2;
   for (let gy = 0; gy < ep.ny; gy += step) {
     for (let gx = 0; gx < ep.nx; gx += step) {
@@ -423,7 +423,7 @@ function downloadSampleCSV() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `dunepulse_sample_uav_sortie_${sc.id}.csv`;
+  a.download = `balaras_sand_dune_sample_uav_${sc.id}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -432,7 +432,7 @@ function exportJsonReport() {
   if (!state.lastAnalytics) return;
   const { sc, baseEpoch, targetEpoch, dod, slopeData, migration, risks } = state.lastAnalytics;
   const report = {
-    platform: 'DunePulse UAV Photogrammetry & LiDAR Analytics',
+    platform: 'Balaras Sand Dune Analytics — UAV Photogrammetry & LiDAR Platform',
     organization: 'Balaras Innovations (https://balaras.in)',
     generatedAt: new Date().toISOString(),
     site: { id: sc.id, name: sc.name, location: sc.location },
@@ -474,7 +474,7 @@ function exportJsonReport() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `dunepulse_report_${sc.id}_${targetEpoch.date}.json`;
+  a.download = `balaras_sand_dune_report_${sc.id}_${targetEpoch.date}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }

@@ -930,10 +930,20 @@ input[type="range"] {
   }
 }
 
-@media (max-width: 1420px) {
+@media (max-width: 1440px) {
   .brand-sub,
   .version-tag {
     display: none;
+  }
+  .brand-name {
+    font-size: 12.5px;
+  }
+  .ctrl-group select {
+    max-width: 136px;
+  }
+  #baseEpochSelect,
+  #targetEpochSelect {
+    max-width: 112px;
   }
   .workspace {
     grid-template-columns: 234px 1fr 278px;

@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DunePulse | Balaras Innovations — CesiumJS UAV Photogrammetry &amp; LiDAR Analytics</title>
+  <title>Balaras Sand Dune Analytics — CesiumJS UAV Photogrammetry &amp; LiDAR Platform</title>
   <link rel="icon" href="./assets/favicon.ico" />
   <link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css" />
-  <link rel="stylesheet" href="./src/styles/main.css?v=3" />
+  <link rel="stylesheet" href="./src/styles/main.css?v=4" />
   <script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>
 </head>
 <body>
@@ -19,8 +19,8 @@
         </a>
         <div class="brand-divider"></div>
         <div class="brand-meta">
-          <div class="brand-name">DunePulse <span class="version-tag">UAV · LiDAR</span></div>
-          <div class="brand-sub">Balaras Innovations · Aeolian Analytics</div>
+          <div class="brand-name">Balaras Sand Dune Analytics <span class="version-tag">UAV · LiDAR</span></div>
+          <div class="brand-sub">Balaras Innovations · Aeolian Migration &amp; Erosion Workbench</div>
         </div>
       </div>
 
@@ -28,7 +28,7 @@
         <label class="ctrl-group">
           <span>Balaras 3D Suite</span>
           <select id="suiteModuleSelect" onchange="if(this.value==='odour'){window.location.href=location.pathname.includes('/sand-dunes')?'../':'https://balarasinnovations.github.io/odour-dispersion-3d/';}">
-            <option value="dunes" selected>Sand Dune Analytics (DunePulse)</option>
+            <option value="dunes" selected>Balaras Sand Dune Analytics</option>
             <option value="odour">Industrial Odour Dispersion 3D</option>
           </select>
         </label>
@@ -289,7 +289,7 @@
       </div>
       <div class="modal-body">
         <div class="verdict-box">
-          <strong>Validation Finding:</strong> Existing coastal and desert monitoring workflows require chaining 4–5 separate applications (WebODM/Pix4D → CloudCompare → ArcGIS/GCD → custom PSTP scripts → Potree). DunePulse integrates UAV SfM/LiDAR bare-earth separation, uncertainty-masked DoD (LoD<sub>95</sub>), automated crest migration tracking, and ROW asset encroachment alerts in a single browser workbench.
+          <strong>Validation Finding:</strong> Existing coastal and desert monitoring workflows require chaining 4–5 separate applications (WebODM/Pix4D → CloudCompare → ArcGIS/GCD → custom PSTP scripts → Potree). Balaras Sand Dune Analytics integrates UAV SfM/LiDAR bare-earth separation, uncertainty-masked DoD (LoD<sub>95</sub>), automated crest migration tracking, and ROW asset encroachment alerts in a single browser workbench.
         </div>
         <div class="table-wrap">
           <table class="gap-table">
@@ -312,7 +312,7 @@
               <tr><td><strong>CoastSat</strong></td><td class="cell-no">Python/GEE</td><td class="cell-no">Satellite 10–30m</td><td class="cell-no">2D Shoreline</td><td class="cell-mid">Shoreline only</td><td class="cell-no">No</td></tr>
               <tr><td><strong>Potree</strong></td><td class="cell-yes">Viewer only</td><td class="cell-mid">Display only</td><td class="cell-no">No analytics</td><td class="cell-no">No</td><td class="cell-no">No</td></tr>
               <tr class="row-highlight">
-                <td><strong>DunePulse (Balaras Innovations)</strong></td>
+                <td><strong>Balaras Sand Dune Analytics</strong></td>
                 <td class="cell-yes">Yes</td>
                 <td class="cell-yes">Hybrid DTM/DSM</td>
                 <td class="cell-yes">Automated LoD<sub>95</sub></td>
@@ -326,6 +326,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/app.js?v=4"></script>
 </body>
 </html>
