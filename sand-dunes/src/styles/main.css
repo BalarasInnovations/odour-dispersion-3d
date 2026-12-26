@@ -46,30 +46,31 @@ html, body {
   width: 100vw;
 }
 
-/* TOP ENGINEERING HEADER WITH PROMINENT BALARAS LOGO */
+/* TOP ENGINEERING HEADER — COMPACT SINGLE-ROW FIT EVEN ON 1366x768 LAPTOPS */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 7px 14px;
+  gap: 8px;
+  padding: 5px 10px;
   background: var(--bg-1);
   border-bottom: 1px solid var(--border);
-  min-height: 68px;
-  flex-wrap: wrap;
+  min-height: 54px;
+  flex-wrap: nowrap;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-/* Clean Balaras Innovations logo badge */
+/* Previous compact Balaras Innovations logo badge */
 .balaras-logo-wrap {
-  width: 104px;
-  height: 54px;
-  border-radius: 7px;
+  width: 82px;
+  height: 42px;
+  border-radius: 6px;
   background: #ffffff;
   border: 1px solid rgba(255, 255, 255, 0.25);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
@@ -95,30 +96,31 @@ html, body {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transform: scale(1.44);
+  transform: scale(1.42);
   display: block;
 }
 
 .brand-divider {
   width: 1px;
-  height: 36px;
+  height: 30px;
   background: var(--border-strong);
 }
 
 .brand-name {
   font-weight: 700;
-  font-size: 15px;
+  font-size: 13.5px;
   letter-spacing: -0.01em;
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   color: var(--text-1);
+  white-space: nowrap;
 }
 
 .version-tag {
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 600;
-  padding: 1.5px 6px;
+  padding: 1px 5px;
   border-radius: 4px;
   background: var(--bg-3);
   color: var(--text-2);
@@ -127,23 +129,25 @@ html, body {
 }
 
 .brand-sub {
-  font-size: 11px;
+  font-size: 10px;
   color: var(--text-2);
-  margin-top: 2px;
+  margin-top: 1px;
+  white-space: nowrap;
 }
 
 .topbar-controls {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 7px;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .ctrl-group {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  font-size: 10px;
+  gap: 1px;
+  font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-3);
@@ -155,12 +159,21 @@ html, body {
   color: var(--text-1);
   border: 1px solid var(--border-strong);
   border-radius: 5px;
-  padding: 4px 8px;
-  font-size: 12px;
+  padding: 3.5px 6px;
+  font-size: 11px;
   text-transform: none;
   letter-spacing: 0;
   outline: none;
   cursor: pointer;
+}
+
+.ctrl-group select {
+  max-width: 158px;
+}
+
+#baseEpochSelect,
+#targetEpochSelect {
+  max-width: 122px;
 }
 
 .ctrl-group select:focus,
@@ -439,13 +452,20 @@ input[type="range"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 5px 10px;
+  gap: 10px;
+  padding: 4px 10px;
   background: var(--bg-1);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.status-site {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .status-site strong {
@@ -904,8 +924,26 @@ input[type="range"] {
 .cell-no { color: var(--text-3); }
 .row-highlight { background: rgba(59, 130, 196, 0.14); }
 
+@media (max-height: 820px) {
+  .charts-row {
+    height: 126px;
+  }
+}
+
+@media (max-width: 1420px) {
+  .brand-sub,
+  .version-tag {
+    display: none;
+  }
+  .workspace {
+    grid-template-columns: 234px 1fr 278px;
+  }
+}
+
 @media (max-width: 1180px) {
   html, body { overflow: auto; }
+  .topbar { flex-wrap: wrap; }
+  .topbar-controls { flex-wrap: wrap; }
   .app-shell { height: auto; min-height: 100vh; }
   .workspace { grid-template-columns: 1fr; overflow: visible; }
   .viewports-grid { min-height: 380px; }
