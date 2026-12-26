@@ -344,10 +344,10 @@ export class ForecastChart {
     ctx.fillStyle = '#11141a';
     ctx.fillRect(0, 0, w, h);
 
-    const padL = 52 * dpr;
-    const padR = 18 * dpr;
-    const padT = 18 * dpr;
-    const padB = 24 * dpr;
+    const padL = 62 * dpr;
+    const padR = 22 * dpr;
+    const padT = 22 * dpr;
+    const padB = 28 * dpr;
     const pw = w - padL - padR;
     const ph = h - padT - padB;
     if (pw <= 10 || ph <= 10) return;
@@ -363,10 +363,10 @@ export class ForecastChart {
     const splitIdx = historyPoints.length - 1;
 
     // Horizontal gridlines
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
     ctx.lineWidth = 1;
-    ctx.font = `500 ${8.5 * dpr}px ui-monospace, SFMono-Regular, Menlo, monospace`;
-    ctx.fillStyle = '#8b929e';
+    ctx.font = `600 ${11 * dpr}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.fillStyle = '#cbd5e1';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
 
@@ -396,24 +396,24 @@ export class ForecastChart {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = '#f8fafc';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText('NOW', nowX, padT - 13 * dpr);
+    ctx.fillText('NOW', nowX, padT - 16 * dpr);
 
     // ROW Capacity Threshold Line
     const thrY = sy(capacityThresholdM3);
-    ctx.strokeStyle = 'rgba(214, 76, 65, 0.72)';
-    ctx.lineWidth = 1.2 * dpr;
+    ctx.strokeStyle = 'rgba(226, 109, 99, 0.85)';
+    ctx.lineWidth = 1.4 * dpr;
     ctx.setLineDash([5 * dpr, 4 * dpr]);
     ctx.beginPath();
     ctx.moveTo(padL, thrY);
     ctx.lineTo(w - padR, thrY);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#e26d63';
+    ctx.fillStyle = '#f88a80';
     ctx.textAlign = 'left';
-    ctx.fillText('ROW Clearance Threshold', padL + 6 * dpr, thrY - 12 * dpr);
+    ctx.fillText('ROW Clearance Threshold', padL + 8 * dpr, thrY - 15 * dpr);
 
     // +/- 15% Confidence Cone polygon
     const anchorPt = historyPoints[splitIdx];
@@ -464,11 +464,11 @@ export class ForecastChart {
 
     // Final +24m callout value
     const last = forecastPoints[forecastPoints.length - 1];
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = `700 ${9 * dpr}px ui-monospace, monospace`;
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 ${11.5 * dpr}px ui-monospace, monospace`;
     ctx.textAlign = 'right';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(`+${(last.volM3 / 1000).toFixed(1)}k m³`, sx(allPts.length - 1), sy(last.volM3) - 6 * dpr);
+    ctx.fillText(`+${(last.volM3 / 1000).toFixed(1)}k m³`, sx(allPts.length - 1), sy(last.volM3) - 8 * dpr);
   }
 }
 
