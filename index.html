@@ -757,6 +757,28 @@
       color: #ffffff;
       box-shadow: 0 2px 10px rgba(2, 132, 199, 0.45);
     }
+    @media (max-width: 640px) {
+      #balarasModuleBar {
+        top: 8px;
+        max-width: calc(100vw - 16px);
+        flex-wrap: wrap;
+        justify-content: center;
+        border-radius: 14px;
+        padding: 5px 7px;
+        gap: 4px;
+      }
+      #balarasModuleBar .bm-brand span {
+        display: none;
+      }
+      #balarasModuleBar .bm-brand {
+        padding: 0 4px 0 0;
+        border-right: none;
+      }
+      #balarasModuleBar a.bm-tab {
+        font-size: 10.5px;
+        padding: 4px 9px;
+      }
+    }
   </style>
   <nav id="balarasModuleBar" aria-label="Balaras 3D Geospatial Suite">
     <span class="bm-brand">

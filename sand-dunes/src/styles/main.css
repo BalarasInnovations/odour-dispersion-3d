@@ -1252,12 +1252,307 @@ input[type="range"] {
 }
 
 @media (max-width: 1180px) {
-  html, body { overflow: auto; }
-  .topbar { flex-wrap: wrap; }
-  .topbar-controls { flex-wrap: wrap; }
-  .app-shell { height: auto; min-height: 100vh; }
-  .workspace { grid-template-columns: 1fr; overflow: visible; }
-  .viewports-grid { min-height: 380px; }
-  .charts-row { grid-template-columns: 1fr; height: auto; }
-  .chart-card { height: 165px; }
+  html, body {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 8px 12px;
+  }
+  .topbar-controls {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .ctrl-group select,
+  #baseEpochSelect,
+  #targetEpochSelect {
+    max-width: none;
+  }
+  .app-shell {
+    height: auto;
+    min-height: 100vh;
+    width: 100%;
+  }
+  .workspace {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+  /* Mobile-first content hierarchy: 3D/2D viewports first, then KPIs/Risks, then Layer Controls */
+  .center-stage { order: 1; }
+  .sidebar-right {
+    order: 2;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    overflow: visible;
+  }
+  .sidebar-left {
+    order: 3;
+    border-right: none;
+    border-top: 1px solid var(--border);
+    overflow: visible;
+  }
+  .viewports-grid {
+    min-height: 400px;
+  }
+  .charts-row {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  .chart-card {
+    height: 180px;
+  }
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .brand {
+    width: 100%;
+    justify-content: flex-start;
+  }
+  .balaras-logo-wrap {
+    width: 76px;
+    height: 40px;
+  }
+  .brand-name {
+    font-size: 14px;
+    white-space: normal;
+  }
+  .topbar-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    align-items: end;
+  }
+  .ctrl-group {
+    width: 100%;
+  }
+  .ctrl-group select {
+    width: 100%;
+    max-width: 100%;
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .epoch-controls {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto;
+    align-items: end;
+    gap: 6px;
+    width: 100%;
+  }
+  #baseEpochSelect,
+  #targetEpochSelect {
+    width: 100%;
+    max-width: 100%;
+  }
+  #surfaceModeToggle {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  #surfaceModeToggle button {
+    padding: 7px 8px;
+    font-size: 12px;
+  }
+  .topbar-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .topbar-actions .btn {
+    justify-content: center;
+    padding: 8px 6px;
+    font-size: 11.5px;
+  }
+  .status-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    white-space: normal;
+    gap: 4px;
+    padding: 7px 10px;
+  }
+  .status-site {
+    white-space: normal;
+    line-height: 1.38;
+  }
+  .status-probe {
+    white-space: normal;
+    font-size: 10px;
+    color: var(--text-2);
+  }
+  /* Stack 3D Globe & 2D Ortho vertically with guaranteed tall touch heights */
+  .viewports-grid {
+    flex: none;
+    min-height: 0;
+  }
+  .viewports-grid.layout-split {
+    grid-template-columns: 1fr;
+  }
+  #viewport3DCard .canvas-wrap {
+    flex: none;
+    height: 340px;
+    min-height: 340px;
+  }
+  #viewport2DCard .canvas-wrap {
+    flex: none;
+    height: 330px;
+    min-height: 330px;
+  }
+  .viewport-header {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 7px 9px;
+  }
+  .vp-tools {
+    flex-wrap: wrap;
+  }
+  .chip-btn,
+  .mini-select {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .chart-header {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 9px;
+  }
+  .chart-legend {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .kpi-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .kpi-value {
+    font-size: 13.5px;
+  }
+
+  /* Mobile-friendly Modals & 5-Pillar Executive Briefing */
+  .modal {
+    padding: 8px;
+    align-items: flex-start;
+  }
+  .modal-card,
+  .modal-forecast,
+  .modal-wide {
+    max-width: 100%;
+    max-height: calc(100vh - 16px);
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-forecast .modal-body,
+  .modal-body {
+    padding: 12px;
+    max-height: none;
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .modal-title-brand {
+    gap: 8px;
+  }
+  .balaras-logo-md {
+    width: 62px;
+    height: 34px;
+  }
+  .modal-forecast .modal-header h3 {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .forecast-sub {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .exec-top-grid,
+  .fin-grid,
+  .forecast-horizons,
+  .forecast-bottom-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .exec-headline {
+    font-size: 14.5px;
+  }
+  .exec-body {
+    font-size: 12.5px;
+  }
+  .fin-metric strong,
+  .horizon-main {
+    font-size: 18px;
+  }
+  .roi-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    font-size: 12.5px;
+  }
+  .forecast-chart-wrap {
+    height: 150px;
+  }
+  #forecastAssetTable th,
+  #forecastAssetTable td {
+    font-size: 11.5px;
+    padding: 7px 5px;
+  }
+  /* Hide intermediate +6m/+24m columns on narrow phones so table fits 100% with zero horizontal scroll */
+  #forecastAssetTable th:nth-child(3),
+  #forecastAssetTable td:nth-child(3),
+  #forecastAssetTable th:nth-child(5),
+  #forecastAssetTable td:nth-child(5) {
+    display: none;
+  }
+  .exec-actions-card .panel-title {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .action-item {
+    grid-template-columns: 1fr;
+    gap: 3px;
+    font-size: 12.5px;
+  }
+  .action-win br {
+    display: none;
+  }
+  .action-win span {
+    margin-left: 6px;
+  }
+  .modal-footer-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .modal-footer-row > div {
+    display: flex;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 6px;
+  }
+  .modal-footer-row .btn {
+    flex: 1;
+    justify-content: center;
+    padding: 9px 10px;
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar-actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .epoch-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .epoch-controls .sep-arrow {
+    display: none;
+  }
+  #playTimelineBtn {
+    grid-column: 1 / -1;
+    justify-content: center;
+    padding: 7px;
+  }
 }

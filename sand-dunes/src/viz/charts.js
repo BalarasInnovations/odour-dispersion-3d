@@ -447,7 +447,8 @@ export class ForecastChart {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Data point dots + X-axis labels
+    // Data point dots + X-axis labels (auto-thin ticks on narrow mobile viewports)
+    const denseMobile = pw / allPts.length < 48 * dpr;
     allPts.forEach((p, i) => {
       const px = sx(i);
       const py = sy(p.volM3);
@@ -456,10 +457,20 @@ export class ForecastChart {
       ctx.arc(px, py, 3.2 * dpr, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = p.isForecast ? '#e0b366' : '#8b929e';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'top';
-      ctx.fillText(p.label, px, h - padB + 5 * dpr);
+      const showTick =
+        !denseMobile ||
+        i === 0 ||
+        i === splitIdx ||
+        i === allPts.length - 1 ||
+        (i < splitIdx && i % 2 === 0 && splitIdx - i >= 2) ||
+        (i > splitIdx && (i - splitIdx) % 2 === 0);
+
+      if (showTick) {
+        ctx.fillStyle = p.isForecast ? '#e0b366' : '#cbd5e1';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(p.label, px, h - padB + 5 * dpr);
+      }
     });
 
     // Final +24m callout value
