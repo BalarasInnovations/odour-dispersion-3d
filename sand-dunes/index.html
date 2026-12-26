@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DunePulse | Balaras Innovations — CesiumJS UAV Photogrammetry &amp; LiDAR Analytics</title>
+  <link rel="icon" href="./assets/favicon.ico" />
+  <link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css" />
+  <link rel="stylesheet" href="./src/styles/main.css" />
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP ENGINEERING TOOLBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <a class="balaras-logo-wrap" href="https://balaras.in" target="_blank" rel="noopener noreferrer" title="Balaras Innovations">
+          <img src="./assets/balaras-logo.png" alt="Balaras Innovations Logo" class="balaras-logo-img" />
+        </a>
+        <div class="brand-divider"></div>
+        <div class="brand-meta">
+          <div class="brand-name">DunePulse <span class="version-tag">UAV · LiDAR GIS</span></div>
+          <div class="brand-sub">Aeolian Migration &amp; Volumetric Erosion Workbench</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <label class="ctrl-group">
+          <span>Balaras 3D Suite</span>
+          <select id="suiteModuleSelect" onchange="if(this.value==='odour'){window.location.href=location.pathname.includes('/sand-dunes')?'../':'https://balarasinnovations.github.io/odour-dispersion-3d/';}">
+            <option value="dunes" selected>Sand Dune Analytics (DunePulse)</option>
+            <option value="odour">Industrial Odour Dispersion 3D</option>
+          </select>
+        </label>
+
+        <label class="ctrl-group">
+          <span>Survey Block</span>
+          <select id="scenarioSelect"></select>
+        </label>
+
+        <div class="epoch-controls">
+          <label class="ctrl-group">
+            <span>Epoch T₀</span>
+            <select id="baseEpochSelect"></select>
+          </label>
+          <span class="sep-arrow">→</span>
+          <label class="ctrl-group">
+            <span>Epoch T₁</span>
+            <select id="targetEpochSelect"></select>
+          </label>
+          <button id="playTimelineBtn" class="btn btn-subtle" title="Step through survey epochs">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5-9-5.5z"/></svg>
+            <span>Play</span>
+          </button>
+        </div>
+
+        <div class="segmented" id="surfaceModeToggle" role="group" aria-label="Surface Elevation Model">
+          <button data-mode="dtm" class="active" title="LiDAR ground-classified bare-earth DTM">LiDAR DTM</button>
+          <button data-mode="dsm" title="UAV photogrammetry surface model including vegetation">SfM DSM</button>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="openUploadBtn" class="btn btn-subtle">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 10V2.5M5 5.5L8 2.5l3 3M2.5 11v2a.5.5 0 00.5.5h10a.5.5 0 00.5-.5v-2"/></svg>
+          <span>Import Survey</span>
+        </button>
+        <button id="openGapBtn" class="btn btn-subtle">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="12" height="11" rx="1.5"/><path d="M2 6h12M6.5 6v7.5"/></svg>
+          <span>Tool Matrix</span>
+        </button>
+        <button id="exportReportBtn" class="btn btn-primary">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2.5V10M5 7l3 3 3-3M2.5 11v2a.5.5 0 00.5.5h10a.5.5 0 00.5-.5v-2"/></svg>
+          <span>Export JSON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN GIS WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT LAYER & PARAMETER INSPECTOR -->
+      <aside class="sidebar-left">
+        <section class="panel">
+          <div class="panel-title">Viewport &amp; Layers</div>
+          <div class="segmented full" id="layoutToggle">
+            <button data-layout="split" class="active">Split</button>
+            <button data-layout="3d">3D Model</button>
+            <button data-layout="2d">2D Ortho</button>
+          </div>
+
+          <label class="field-label">3D Representation</label>
+          <div class="segmented full" id="renderModeToggle">
+            <button data-render="mesh" class="active">Textured Mesh</button>
+            <button data-render="hybrid">Hybrid</button>
+            <button data-render="lidar">Point Cloud</button>
+          </div>
+
+          <label class="field-label" for="colorModeSelect">Analytical Symbology</label>
+          <select id="colorModeSelect" class="full-select">
+            <option value="dod" selected>DEM of Difference (DoD over RGB Ortho)</option>
+            <option value="ortho">True UAV RGB Orthomosaic</option>
+            <option value="elevation">Elevation Hypsometric (m ASL)</option>
+            <option value="slope">Slope &amp; Slip Faces (≥28° Angle of Repose)</option>
+            <option value="chm">Vegetation Canopy Height (DSM − DTM)</option>
+            <option value="intensity">LiDAR Return Intensity (905 nm)</option>
+            <option value="asprs">ASPRS Point Classification</option>
+          </select>
+
+          <div class="slider-row" style="margin-top: 9px;">
+            <span>Overlay Blend Opacity</span>
+            <strong id="opacityValueLabel" class="mono">52%</strong>
+          </div>
+          <input id="opacitySlider" type="range" min="0" max="100" step="2" value="52" />
+
+          <div id="legendBox" class="legend-box"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <span>Uncertainty &amp; Scale</span>
+            <button id="autoLodBtn" class="btn-link" title="Reset to 1.96 × √(σ₁² + σ₂²)">Auto LoD₉₅</button>
+          </div>
+          <div class="slider-row">
+            <span>DoD Noise Floor (LoD₉₅)</span>
+            <strong id="lodValueLabel" class="mono">6.8 cm</strong>
+          </div>
+          <input id="lodSlider" type="range" min="0" max="40" step="1" value="7" />
+          <div class="hint-text mono" id="lodFormulaHint">Auto LoD₉₅ = 1.96·√(σ₁²+σ₂²)</div>
+
+          <div class="slider-row" style="margin-top: 10px;">
+            <span>Vertical Scale Factor</span>
+            <strong id="exagValueLabel" class="mono">1.4×</strong>
+          </div>
+          <input id="exagSlider" type="range" min="1.0" max="3.0" step="0.1" value="1.4" />
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">Vector Overlays</div>
+          <label class="check-row">
+            <input type="checkbox" id="toggleAssets" checked />
+            <span>Infrastructure ROW Corridors</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="toggleVectors" checked />
+            <span>PSTP Crest Migration Vectors</span>
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="toggleTransect" checked />
+            <span>Cross-Section Profile (A–B)</span>
+          </label>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">Survey Acquisition Metadata</div>
+          <div id="telemetryContent" class="telemetry-list"></div>
+        </section>
+      </aside>
+
+      <!-- CENTER VIEWPORTS & PROFILER -->
+      <main class="center-stage">
+        <div class="status-strip">
+          <div class="status-site" id="eventBannerText">Loading survey datum...</div>
+          <div class="status-probe mono" id="mapProbe">Move cursor over 2D Ortho to inspect UTM / Z / ΔZ · Drag to slice A–B</div>
+        </div>
+
+        <div class="viewports-grid layout-split" id="viewportsGrid">
+          <!-- CESIUMJS 3D GEOSPATIAL GLOBE PANEL -->
+          <div class="viewport-card" id="viewport3DCard">
+            <div class="viewport-header">
+              <div class="vp-title">CesiumJS 3D Globe · Georeferenced UAV Mesh &amp; LiDAR</div>
+              <div class="vp-tools">
+                <select id="basemapSelect" class="mini-select" title="Cesium Globe Basemap">
+                  <option value="satellite" selected>Esri Satellite</option>
+                  <option value="streets">OpenStreetMap</option>
+                  <option value="dark">Dark GIS</option>
+                </select>
+                <button class="chip-btn" data-cam="perspective">Iso</button>
+                <button class="chip-btn" data-cam="oblique">Oblique</button>
+                <button class="chip-btn" data-cam="west">Windward</button>
+                <button class="chip-btn" data-cam="top">Nadir</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <div id="cesiumContainer" class="cesium-container"></div>
+              <div class="vp-hint mono">Terrain-Locked SRTM DEM · CesiumJS WGS84 · LMB Pan · Ctrl/MMB Orbit · Imagery: Esri World</div>
+            </div>
+          </div>
+
+          <!-- 2D ORTHO MAP PANEL -->
+          <div class="viewport-card" id="viewport2DCard">
+            <div class="viewport-header">
+              <div class="vp-title">2D Orthomosaic &amp; Analytical Raster</div>
+              <div class="vp-sub-hint mono">Drag on map to slice A–B</div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="canvas2d"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM PROFILE & BUDGET DOCK -->
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-header">
+              <span class="chart-title">Elevation Cross-Section (A → B · m ASL)</span>
+              <span class="chart-legend">
+                <i class="dot dot-base"></i>T₀ DTM
+                <i class="dot dot-target"></i>T₁ DTM
+                <i class="dot dot-veg"></i>SfM Canopy
+                <i class="dot dot-ero"></i>Erosion
+                <i class="dot dot-acc"></i>Accretion
+              </span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="crossSectionCanvas"></canvas>
+            </div>
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-header">
+              <span class="chart-title">Multi-Epoch Sediment Budget (m³)</span>
+              <span class="chart-legend">
+                <i class="dot dot-acc"></i>Accretion
+                <i class="dot dot-ero"></i>Erosion
+                <i class="dot dot-target"></i>Net
+              </span>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="timeSeriesCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT ANALYTICS & ASSET RISK PANEL -->
+      <aside class="sidebar-right">
+        <section class="panel">
+          <div class="panel-title">Sediment Budget &amp; Kinematics</div>
+          <div class="kpi-grid" id="kpiGrid"></div>
+          <div id="vegBiasAlert" class="fusion-note"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">Asset Corridor Encroachment</div>
+          <div id="riskCards" class="risk-cards"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT UAV DATA -->
+  <div id="uploadModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Import UAV Survey Surface (.asc / .csv / .xyz)</h3>
+        <button class="modal-close" data-close="uploadModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Import an <strong>ESRI ASCII Grid (.asc)</strong> DEM or delimited <strong>XYZ / CSV LiDAR point cloud</strong>
+          (<code>x, y, z[, asprs_class]</code>) to co-register it as a new survey epoch and run DoD volumetric &amp; slope analysis.
+        </p>
+        <div id="dropZone" class="drop-zone">
+          <input type="file" id="uavFileInput" accept=".asc,.csv,.xyz,.txt" hidden />
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9098a6" stroke-width="1.5" style="margin-bottom:6px;"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <div><strong>Drop .asc, .csv, or .xyz survey file here</strong></div>
+          <div class="drop-sub">or click to browse local filesystem</div>
+        </div>
+        <div id="uploadStatus" class="upload-status"></div>
+        <div class="modal-footer-row">
+          <button id="downloadSampleCsvBtn" class="btn btn-subtle">Download Sample .CSV</button>
+          <button class="btn btn-primary" data-close="uploadModal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: VALIDATION & GAP MATRIX -->
+  <div id="gapModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div class="modal-title-brand">
+          <span class="balaras-logo-wrap balaras-logo-md">
+            <img src="./assets/balaras-logo.png" alt="Balaras Innovations" class="balaras-logo-img" />
+          </span>
+          <h3>Problem Statement Validation &amp; Industry Tool Gap Matrix</h3>
+        </div>
+        <button class="modal-close" data-close="gapModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="verdict-box">
+          <strong>Validation Finding:</strong> Existing coastal and desert monitoring workflows require chaining 4–5 separate applications (WebODM/Pix4D → CloudCompare → ArcGIS/GCD → custom PSTP scripts → Potree). DunePulse integrates UAV SfM/LiDAR bare-earth separation, uncertainty-masked DoD (LoD<sub>95</sub>), automated crest migration tracking, and ROW asset encroachment alerts in a single browser workbench.
+        </div>
+        <div class="table-wrap">
+          <table class="gap-table">
+            <thead>
+              <tr>
+                <th>Platform / Tool</th>
+                <th>Browser Turnkey</th>
+                <th>SfM + LiDAR Bare-Earth Split</th>
+                <th>DoD + LoD<sub>95</sub> Error Budget</th>
+                <th>Dune Crest / Toe Migration Vectors</th>
+                <th>Asset ROW &amp; TTI Alerts</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>WebODM</strong></td><td class="cell-mid">Self-hosted</td><td class="cell-no">SfM only</td><td class="cell-no">No LoD<sub>95</sub></td><td class="cell-no">No</td><td class="cell-no">No</td></tr>
+              <tr><td><strong>PIX4Dcloud / DroneDeploy</strong></td><td class="cell-yes">Yes</td><td class="cell-no">Primarily SfM</td><td class="cell-mid">Stockpiles only</td><td class="cell-no">No</td><td class="cell-no">No</td></tr>
+              <tr><td><strong>Propeller Aero</strong></td><td class="cell-yes">Yes</td><td class="cell-no">Weak on veg</td><td class="cell-mid">Earthworks</td><td class="cell-no">No</td><td class="cell-no">No</td></tr>
+              <tr><td><strong>CloudCompare</strong></td><td class="cell-no">Desktop only</td><td class="cell-mid">Manual CSF</td><td class="cell-mid">Manual C2C/M3C2</td><td class="cell-no">No</td><td class="cell-no">No</td></tr>
+              <tr><td><strong>GCD (Riverscapes)</strong></td><td class="cell-no">GIS Plugin</td><td class="cell-no">Raster only</td><td class="cell-yes">Yes</td><td class="cell-no">No</td><td class="cell-no">No</td></tr>
+              <tr><td><strong>CoastSat</strong></td><td class="cell-no">Python/GEE</td><td class="cell-no">Satellite 10–30m</td><td class="cell-no">2D Shoreline</td><td class="cell-mid">Shoreline only</td><td class="cell-no">No</td></tr>
+              <tr><td><strong>Potree</strong></td><td class="cell-yes">Viewer only</td><td class="cell-mid">Display only</td><td class="cell-no">No analytics</td><td class="cell-no">No</td><td class="cell-no">No</td></tr>
+              <tr class="row-highlight">
+                <td><strong>DunePulse (Balaras Innovations)</strong></td>
+                <td class="cell-yes">Yes</td>
+                <td class="cell-yes">Hybrid DTM/DSM</td>
+                <td class="cell-yes">Automated LoD<sub>95</sub></td>
+                <td class="cell-yes">Automated PSTP</td>
+                <td class="cell-yes">Live ROW &amp; TTI</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
